@@ -1,0 +1,181 @@
+/**
+ * Validation défensive des données relues depuis LocalStorage (qui peuvent provenir
+ * d'une version antérieure ou avoir été modifiées à la main). Les champs absents
+ * reçoivent une valeur par défaut compatible ; les entrées inutilisables sont ignorées.
+ */
+import {
+  CATEGORIES,
+  DOMAINS,
+  PRIORITIES,
+  SITES,
+  SITUATIONS,
+  STATUSES,
+} from "@/data/config";
+import { DOCUMENT_STATES, DOCUMENT_TYPES, EQUIPMENT_KINDS, INSPECTION_RESULTS } from "@/data/equipment-config";
+import { isIsoDate } from "@/lib/dates";
+import type {
+  Equipment,
+  EquipmentDocument,
+  Inspection,
+  InspectionResult,
+} from "@/types/equipment";
+import type { AnomalyObservation, Observation, ObservationSource } from "@/types/observation";
+
+type Obj = Record<string, unknown>;
+
+const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const strOrNull = (v: unknown) => (typeof v === "string" && v ? v : null);
+const dateOrNull = (v: unknown) => (isIsoDate(v) ? v : null);
+
+export function includes<T extends string>(list: readonly T[], value: unknown): value is T {
+  return typeof value === "string" && (list as readonly string[]).includes(value);
+}
+
+function sanitizeSource(raw: unknown): ObservationSource | undefined {
+  if (!isObj(raw) || raw.kind !== "inspection") return undefined;
+  if (typeof raw.equipmentId !== "string" || typeof raw.inspectionId !== "string" || typeof raw.checkpointId !== "string") {
+    return undefined;
+  }
+  return {
+    kind: "inspection",
+    equipmentId: raw.equipmentId,
+    equipmentReference: str(raw.equipmentReference),
+    equipmentName: str(raw.equipmentName),
+    inspectionId: raw.inspectionId,
+    checkpointId: raw.checkpointId,
+  };
+}
+
+export function sanitizeObservation(raw: unknown): Observation | null {
+  if (!isObj(raw)) return null;
+  const o = raw;
+  if (typeof o.id !== "string" || !o.id) return null;
+  if (!includes(DOMAINS, o.domain) || !includes(SITES, o.site) || !includes(CATEGORIES, o.category)) return null;
+  if (!isIsoDate(o.date)) return null;
+  const source = sanitizeSource(o.source);
+  const base = {
+    id: o.id,
+    domain: o.domain,
+    site: o.site,
+    zone: str(o.zone),
+    category: o.category,
+    description: str(o.description),
+    reporterName: str(o.reporterName),
+    reporterCompany: str(o.reporterCompany),
+    date: o.date,
+    photoId: strOrNull(o.photoId),
+    createdAt: str(o.createdAt),
+    updatedAt: str(o.updatedAt),
+    ...(source ? { source } : {}),
+  };
+  if (o.type === "bonne_pratique") return { ...base, type: "bonne_pratique" };
+  if (o.type !== "anomalie") return null;
+  const c = isObj(o.correction) ? o.correction : null;
+  const anomaly: AnomalyObservation = {
+    ...base,
+    type: "anomalie",
+    status: includes(STATUSES, o.status) ? o.status : "À traiter",
+    situation: includes(SITUATIONS, o.situation) ? o.situation : "Situation dangereuse",
+    concernedCompany: str(o.concernedCompany),
+    priority: includes(PRIORITIES, o.priority) ? o.priority : "Modérée",
+    responsible: str(o.responsible),
+    dueDate: dateOrNull(o.dueDate),
+    closedAt: dateOrNull(o.closedAt),
+    correction:
+      c && typeof c.description === "string"
+        ? { description: c.description, photoId: strOrNull(c.photoId), recordedAt: isIsoDate(c.recordedAt) ? c.recordedAt : base.date }
+        : null,
+  };
+  return anomaly;
+}
+
+export function sanitizeEquipment(raw: unknown): Equipment | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id) return null;
+  if (!includes(SITES, raw.site) || !isIsoDate(raw.firstInspectionDate)) return null;
+  const frequency = Number(raw.inspectionFrequency);
+  return {
+    id: raw.id,
+    name: str(raw.name),
+    kind: includes(EQUIPMENT_KINDS, raw.kind) ? raw.kind : "materiel",
+    type: str(raw.type),
+    reference: str(raw.reference),
+    manufacturer: str(raw.manufacturer),
+    chassisNumber: str(raw.chassisNumber),
+    company: str(raw.company),
+    site: raw.site,
+    inspectionFrequency: Number.isInteger(frequency) && frequency > 0 ? frequency : 30,
+    firstInspectionDate: raw.firstInspectionDate,
+    checklistTemplateId: str(raw.checklistTemplateId),
+    lastInspectionDate: dateOrNull(raw.lastInspectionDate),
+    nextInspectionDate: isIsoDate(raw.nextInspectionDate) ? raw.nextInspectionDate : raw.firstInspectionDate,
+    archived: raw.archived === true,
+    createdAt: str(raw.createdAt),
+    updatedAt: str(raw.updatedAt),
+  };
+}
+
+export function sanitizeDocument(raw: unknown): EquipmentDocument | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || typeof raw.equipmentId !== "string") return null;
+  if (!includes(DOCUMENT_TYPES, raw.documentType)) return null;
+  const state = includes(DOCUMENT_STATES, raw.state) ? raw.state : "a_renseigner";
+  return {
+    id: raw.id,
+    equipmentId: raw.equipmentId,
+    documentType: raw.documentType,
+    state,
+    reference: str(raw.reference),
+    issueDate: dateOrNull(raw.issueDate),
+    expirationDate: state === "avec_echeance" ? dateOrNull(raw.expirationDate) : null,
+    attachmentId: strOrNull(raw.attachmentId),
+    attachmentName: strOrNull(raw.attachmentName),
+    attachmentType: strOrNull(raw.attachmentType),
+    notes: str(raw.notes),
+    updatedAt: str(raw.updatedAt),
+  };
+}
+
+function sanitizeResult(raw: unknown): InspectionResult | null {
+  if (!isObj(raw) || typeof raw.checkpointId !== "string" || !includes(INSPECTION_RESULTS, raw.result)) return null;
+  return {
+    id: str(raw.id) || raw.checkpointId,
+    checkpointId: raw.checkpointId,
+    checkpointNumber: Number(raw.checkpointNumber) || 0,
+    checkpointLabel: str(raw.checkpointLabel),
+    conditional: raw.conditional === true,
+    result: raw.result,
+    description: str(raw.description),
+    domain: includes(DOMAINS, raw.domain) ? raw.domain : null,
+    priority: includes(PRIORITIES, raw.priority) ? raw.priority : null,
+    photoId: strOrNull(raw.photoId),
+    observationId: strOrNull(raw.observationId),
+  };
+}
+
+export function sanitizeInspection(raw: unknown): Inspection | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || typeof raw.equipmentId !== "string") return null;
+  if (!isIsoDate(raw.inspectionDate) || !isObj(raw.equipment) || !Array.isArray(raw.results)) return null;
+  const e = raw.equipment;
+  if (!includes(SITES, e.site)) return null;
+  return {
+    id: raw.id,
+    submissionKey: str(raw.submissionKey) || raw.id,
+    equipmentId: raw.equipmentId,
+    equipment: {
+      name: str(e.name),
+      type: str(e.type),
+      reference: str(e.reference),
+      manufacturer: str(e.manufacturer),
+      chassisNumber: str(e.chassisNumber),
+      company: str(e.company),
+      site: e.site,
+    },
+    inspectionDate: raw.inspectionDate,
+    responsible: str(raw.responsible),
+    correctionDeadline: dateOrNull(raw.correctionDeadline),
+    checklistTemplateId: str(raw.checklistTemplateId),
+    checklistTemplateName: str(raw.checklistTemplateName),
+    results: raw.results.map(sanitizeResult).filter((r): r is InspectionResult => r !== null),
+    createdAt: str(raw.createdAt),
+  };
+}

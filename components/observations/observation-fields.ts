@@ -30,5 +30,11 @@ export function detailFields(o: Observation): DetailField[] {
     { label: "Date de l'observation", value: formatDate(o.date) },
     { label: "Clôture prévue", value: a ? formatDate(a.dueDate, "Non définie") : na },
     { label: "Clôture effective", value: a ? formatDate(a.closedAt, "Non clôturée") : na },
+    ...(o.source
+      ? [
+          { label: "Source", value: `Inspection ${o.source.inspectionId}` },
+          { label: "Équipement", value: `${o.source.equipmentReference} — ${o.source.equipmentName}` },
+        ]
+      : []),
   ];
 }

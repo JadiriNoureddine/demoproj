@@ -3,17 +3,18 @@
  * en nettoyant les images si l'enregistrement échoue.
  */
 import { deleteImage, saveImage } from "@/lib/image-db";
+import { deleteFilesIfUnused } from "@/lib/image-refs";
 import {
   createObservation,
   deleteObservation,
-  getSnapshot,
   nextObservationId,
   updateObservation,
 } from "@/lib/observations-store";
 import type { ObservationFormValues } from "@/lib/observation-form";
 import type { AnomalyObservation, ImageRef, ImageValue, Observation } from "@/types/observation";
 
-async function persistImage(value: ImageValue): Promise<{ ref: ImageRef | null; created: ImageRef | null }> {
+/** Enregistre la photo si nécessaire. `created` est la référence à supprimer en cas d'échec. */
+export async function persistImage(value: ImageValue): Promise<{ ref: ImageRef | null; created: ImageRef | null }> {
   if (value.kind === "none") return { ref: null, created: null };
   if (value.kind === "existing") return { ref: value.ref, created: null };
   const ref = await saveImage(value.file);
@@ -38,6 +39,8 @@ function buildObservation(
     photoId: meta.photoId,
     createdAt: meta.createdAt,
     updatedAt: now,
+    // Le lien vers l'inspection d'origine est conservé lors des modifications.
+    ...(meta.previous?.source ? { source: meta.previous.source } : {}),
   };
   if (v.type === "bonne_pratique") return { ...base, type: "bonne_pratique" };
   const previous = meta.previous?.type === "anomalie" ? meta.previous : null;
@@ -82,11 +85,11 @@ export async function updateFromForm(previous: Observation, v: ObservationFormVa
     await deleteImage(created);
     throw error;
   }
-  // Nettoyage des images qui ne sont plus référencées.
-  if (previous.photoId && previous.photoId !== ref) await deleteImage(previous.photoId);
-  if (previous.type === "anomalie" && observation.type === "bonne_pratique") {
-    await deleteImage(previous.correction?.photoId);
-  }
+  // Nettoyage des images qui ne sont plus référencées (l'historique d'inspection est préservé).
+  await deleteFilesIfUnused([
+    previous.photoId,
+    previous.type === "anomalie" && observation.type === "bonne_pratique" ? previous.correction?.photoId : null,
+  ]);
   return observation;
 }
 
@@ -122,8 +125,7 @@ export async function saveCorrection(previous: AnomalyObservation, input: Correc
     await deleteImage(created);
     throw error;
   }
-  const oldPhoto = previous.correction?.photoId;
-  if (oldPhoto && oldPhoto !== ref) await deleteImage(oldPhoto);
+  await deleteFilesIfUnused([previous.correction?.photoId]);
   return observation;
 }
 
@@ -140,17 +142,18 @@ export function closeObservation(previous: AnomalyObservation, closedAt: string)
 
 export async function removeObservation(o: Observation): Promise<void> {
   deleteObservation(o.id);
-  await deleteImage(o.photoId);
-  if (o.type === "anomalie") await deleteImage(o.correction?.photoId);
+  await deleteFilesIfUnused([o.photoId, o.type === "anomalie" ? o.correction?.photoId : null]);
 }
 
-/** Supprime toutes les photos importées par l'utilisateur pour une liste d'observations. */
-export async function purgeImages(list: Observation[]): Promise<void> {
-  const current = new Set(
-    getSnapshot().observations.flatMap((o) => [o.photoId, o.type === "anomalie" ? o.correction?.photoId : null]),
-  );
-  for (const o of list) {
-    const refs = [o.photoId, o.type === "anomalie" ? o.correction?.photoId : null];
-    for (const ref of refs) if (ref && !current.has(ref)) await deleteImage(ref);
-  }
+/** Supprime les fichiers importés qui ne sont plus référencés après une restauration de la démo. */
+export async function purgeFiles(previous: {
+  observations: Observation[];
+  inspections: { results: { photoId: string | null }[] }[];
+  documents: { attachmentId: string | null }[];
+}): Promise<void> {
+  await deleteFilesIfUnused([
+    ...previous.observations.flatMap((o) => [o.photoId, o.type === "anomalie" ? o.correction?.photoId : null]),
+    ...previous.inspections.flatMap((i) => i.results.map((r) => r.photoId)),
+    ...previous.documents.map((d) => d.attachmentId),
+  ]);
 }

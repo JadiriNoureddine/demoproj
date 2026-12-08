@@ -11,7 +11,7 @@ import { ObservationFormDialog } from "@/components/observations/observation-for
 import { ObservationTable } from "@/components/observations/observation-table";
 import { useObservations } from "@/hooks/use-observations";
 import { useToday } from "@/hooks/use-today";
-import { purgeImages } from "@/lib/observation-actions";
+import { purgeFiles } from "@/lib/observation-actions";
 import { downloadCsv, filterObservations, hasActiveFilters, observationsToCsv } from "@/lib/observation-utils";
 import { resetDemoData } from "@/lib/observations-store";
 import { pluralize } from "@/lib/utils";
@@ -48,7 +48,7 @@ export function ObservationsView() {
     try {
       const previous = resetDemoData();
       setFilters(EMPTY_FILTERS);
-      await purgeImages(previous);
+      await purgeFiles(previous);
       toast.success("Données de démonstration restaurées");
     } catch (error) {
       toast.error("Réinitialisation impossible", { description: error instanceof Error ? error.message : undefined });
@@ -161,7 +161,7 @@ export function ObservationsView() {
         open={confirmReset}
         onOpenChange={setConfirmReset}
         title="Restaurer les données de démonstration ?"
-        description="Toutes les observations créées ou modifiées dans ce navigateur, ainsi que leurs photos, seront remplacées par les 15 observations d'exemple."
+        description="Toutes les données de ce navigateur (observations, matériels, documents, inspections et fichiers joints) seront remplacées par les données d'exemple."
         confirmLabel="Restaurer"
         onConfirm={handleResetDemo}
       />

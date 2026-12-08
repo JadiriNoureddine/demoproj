@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   CalendarClock,
+  ClipboardCheck,
   CircleCheck,
   Pencil,
   Printer,
@@ -60,7 +62,7 @@ function DetailsBody({ observation: o, onClose }: { observation: Observation; on
   const anomaly = o.type === "anomalie" ? o : null;
   const closed = anomaly?.status === "Clôturée";
   const overdue = isOverdue(o, today);
-  const fields = detailFields(o).filter((f) => !["Référence", "Type", "Statut"].includes(f.label));
+  const fields = detailFields(o).filter((f) => !["Référence", "Type", "Statut", "Source", "Équipement"].includes(f.label));
 
   async function confirmDelete() {
     try {
@@ -89,6 +91,22 @@ function DetailsBody({ observation: o, onClose }: { observation: Observation; on
       </div>
 
       <h3 className="mt-4 text-lg leading-snug font-bold text-ink sm:text-xl">{o.description}</h3>
+
+      {o.source ? (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-brand-teal/20 bg-brand-teal/5 px-4 py-3 text-sm">
+          <ClipboardCheck className="size-4 shrink-0 text-brand-teal" />
+          <span>
+            Source : <strong>Inspection {o.source.inspectionId}</strong> · Équipement{" "}
+            <strong>
+              {o.source.equipmentReference} — {o.source.equipmentName}
+            </strong>{" "}
+            · Contrôle <span className="font-mono">{o.source.checkpointId}</span>
+          </span>
+          <Link href="/equipements" className="font-semibold text-brand-teal hover:underline sm:ml-auto">
+            Voir l&apos;équipement
+          </Link>
+        </div>
+      ) : null}
 
       <div className="mt-5 flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" onClick={() => setSub("edit")}>

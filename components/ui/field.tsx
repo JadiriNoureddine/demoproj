@@ -23,8 +23,14 @@ function Field({
   return (
     <div className={cn("min-w-0", className)}>
       <Label htmlFor={htmlFor}>
-        {label}
-        {required ? <span className="text-danger" aria-hidden>*</span> : null}
+        <span>
+          {label}
+          {required ? (
+            <span className="ml-1 text-danger" aria-hidden>
+              *
+            </span>
+          ) : null}
+        </span>
       </Label>
       {children}
       {hint && !error ? <p className="mt-1.5 text-xs text-ink-muted">{hint}</p> : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, ChevronRight } from "lucide-react";
+import { CalendarClock, ChevronRight, ClipboardCheck } from "lucide-react";
 import { ObservationStatus, TypeLabel } from "@/components/observations/status-badge";
 import { formatDate } from "@/lib/dates";
 import { isOverdue, responsibleLabel } from "@/lib/observation-utils";
@@ -12,6 +12,11 @@ function Meta({ o }: { o: Observation }) {
   return (
     <p className="mt-1.5 text-xs text-ink-muted">
       <span className="font-mono">{o.id}</span> · {formatDate(o.date)} · {o.category}
+      {o.source ? (
+        <span className="ml-1.5 inline-flex items-center gap-1 rounded bg-brand-teal/10 px-1.5 py-0.5 align-middle text-[11px] font-semibold text-brand-teal">
+          <ClipboardCheck className="size-3" aria-hidden /> Inspection {o.source.equipmentReference}
+        </span>
+      ) : null}
     </p>
   );
 }

@@ -1,8 +1,10 @@
 /**
- * Stockage des photos dans IndexedDB (les blobs sont trop volumineux pour LocalStorage).
- * Les observations ne conservent que l'identifiant de l'image.
+ * Stockage des photos et pièces jointes dans IndexedDB (les blobs sont trop volumineux
+ * pour LocalStorage). Les enregistrements ne conservent que l'identifiant du fichier.
+ * La base et le magasin sont inchangés depuis v1.0.0.
  */
 import { IMAGE_ACCEPTED_TYPES, IMAGE_MAX_BYTES } from "@/data/config";
+import { ATTACHMENT_ACCEPTED_TYPES, ATTACHMENT_MAX_BYTES } from "@/data/equipment-config";
 import type { ImageRef } from "@/types/observation";
 import { randomId } from "@/lib/utils";
 
@@ -89,6 +91,36 @@ export function validateImageFile(file: File): string | null {
     return "Le fichier sélectionné est vide.";
   }
   return null;
+}
+
+/** Pièce jointe d'un document : PDF ou image, 8 Mo maximum. */
+export function validateAttachmentFile(file: File): string | null {
+  if (!(ATTACHMENT_ACCEPTED_TYPES as readonly string[]).includes(file.type)) {
+    return "Format non accepté. Utilisez un PDF ou une image JPEG, PNG ou WebP.";
+  }
+  if (file.size > ATTACHMENT_MAX_BYTES) {
+    return `Fichier trop volumineux (${(file.size / 1024 / 1024).toFixed(1)} Mo). La taille maximale est de 8 Mo.`;
+  }
+  if (file.size === 0) return "Le fichier sélectionné est vide.";
+  return null;
+}
+
+export async function saveFile(file: File, prefix = "file"): Promise<string> {
+  const id = `${prefix}-${randomId()}`;
+  const record: StoredImageRecord = {
+    id,
+    blob: file,
+    name: file.name,
+    type: file.type,
+    createdAt: new Date().toISOString(),
+  };
+  await run("readwrite", (store) => store.put(record));
+  return id;
+}
+
+export async function getStoredFile(id: string): Promise<{ blob: Blob; name: string; type: string } | null> {
+  const record = await run<StoredImageRecord | undefined>("readonly", (store) => store.get(id));
+  return record ? { blob: record.blob, name: record.name, type: record.type } : null;
 }
 
 export async function saveImage(file: File): Promise<ImageRef> {

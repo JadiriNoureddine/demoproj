@@ -33,6 +33,20 @@ export interface CorrectiveAction {
   recordedAt: IsoDate;
 }
 
+/**
+ * Origine d'une observation générée automatiquement (v1.1.0).
+ * Champ facultatif : les observations créées en v1.0.0 n'en ont pas.
+ */
+export interface ObservationSource {
+  kind: "inspection";
+  equipmentId: string;
+  /** Instantané de la référence et du nom du matériel au moment de l'inspection. */
+  equipmentReference: string;
+  equipmentName: string;
+  inspectionId: string;
+  checkpointId: string;
+}
+
 interface ObservationBase {
   /** Identifiant unique lisible, ex. « OBS-2026-0012 ». */
   id: string;
@@ -48,6 +62,8 @@ interface ObservationBase {
   photoId: ImageRef | null;
   createdAt: string;
   updatedAt: string;
+  /** Présent uniquement pour les observations issues d'une inspection. */
+  source?: ObservationSource;
 }
 
 /** Observation négative nécessitant une action corrective. */

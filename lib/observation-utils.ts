@@ -62,6 +62,7 @@ const CSV_HEADERS = [
   "Clôture prévue",
   "Clôture effective",
   "Action corrective",
+  "Source",
 ];
 
 function csvCell(value: string): string {
@@ -93,6 +94,7 @@ export function observationsToCsv(list: Observation[]): string {
       formatDate(a?.dueDate, ""),
       formatDate(a?.closedAt, ""),
       a?.correction?.description ?? "",
+      o.source ? `Inspection ${o.source.inspectionId} · ${o.source.equipmentReference}` : "",
     ]
       .map(csvCell)
       .join(";");
