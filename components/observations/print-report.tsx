@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { StoredImage } from "@/components/observations/stored-image";
 import { detailFields } from "@/components/observations/observation-fields";
 import { formatDate } from "@/lib/dates";
+import { usePrintSlot } from "@/hooks/use-print-slot";
 import type { Observation } from "@/types/observation";
 
 /**
@@ -11,7 +12,8 @@ import type { Observation } from "@/types/observation";
  * La feuille de style d'impression n'affiche que ce bloc (voir globals.css).
  */
 export function PrintReport({ observation, printedOn }: { observation: Observation; printedOn: string }) {
-  if (typeof document === "undefined") return null;
+  const active = usePrintSlot();
+  if (typeof document === "undefined" || !active) return null;
   const a = observation.type === "anomalie" ? observation : null;
   const fields = detailFields(observation).filter((f) => f.label !== "Référence");
 

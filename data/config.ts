@@ -58,3 +58,6 @@ export const DEFAULT_REPORTER_COMPANY = "GMC";
 
 export const IMAGE_ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+/** Version affichée de l'application (doit correspondre à package.json). */
+export const APP_VERSION = "1.1.0";

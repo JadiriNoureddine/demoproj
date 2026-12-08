@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
+import { APP_VERSION } from "@/data/config";
 import { NAV_ITEMS } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +57,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </nav>
       <p className="mt-6 rounded-lg border border-navy-line px-3 py-2 text-[11px] text-navy-text/80">
-        Version de démonstration · données fictives
+        Version de démonstration · données fictives · v{APP_VERSION}
       </p>
     </div>
   );
