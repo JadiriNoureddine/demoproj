@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Illustration de démonstration : Tri sélectif à la base vie">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ecdf"/><stop offset="1" stop-color="#f1f8f3"/></linearGradient></defs>
+<rect width="640" height="420" fill="url(#s)"/>
+<rect y="290" width="640" height="130" fill="#b6aa8d"/>
+<rect x="140" y="190" width="110" height="100" rx="6" fill="#2f6f8f"/><text x="195" y="245" text-anchor="middle" font-family="Arial" font-size="18" fill="#fff">Bois</text><rect x="270" y="190" width="110" height="100" rx="6" fill="#9aa7ae"/><text x="325" y="245" text-anchor="middle" font-family="Arial" font-size="18" fill="#fff">Métaux</text><rect x="400" y="190" width="110" height="100" rx="6" fill="#267452"/><text x="455" y="245" text-anchor="middle" font-family="Arial" font-size="18" fill="#fff">DIB</text>
+<rect x="0" y="380" width="640" height="40" fill="#112d3e" opacity=".82"/>
+<text x="20" y="406" font-family="Arial, sans-serif" font-size="16" fill="#fff">Photo de démonstration · Tri sélectif à la base vie</text>
+</svg>
