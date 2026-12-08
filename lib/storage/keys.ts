@@ -5,8 +5,25 @@ export const STORAGE_KEYS = {
   equipment: "gmc-hse-demo:equipment:v1",
   equipmentDocuments: "gmc-hse-demo:equipment-documents:v1",
   inspections: "gmc-hse-demo:inspections:v1",
+  /** Personnel et formations (v1.2.0). */
+  personnel: "gmc-hse-demo:personnel:v1",
+  personnelTrainings: "gmc-hse-demo:personnel-trainings:v1",
+  personnelAttachments: "gmc-hse-demo:personnel-attachments:v1",
   /** Métadonnées : migrations et initialisations déjà effectuées. */
   meta: "gmc-hse-demo:meta",
 } as const;
 
 export const ALL_STORAGE_KEYS: readonly string[] = Object.values(STORAGE_KEYS);
+
+/**
+ * Clés remplacées par « Restaurer les données de démonstration » (page Observations) :
+ * observations, matériels, documents et inspections, qui sont liés entre eux.
+ * Le personnel et ses justificatifs ne sont jamais effacés par cette action.
+ */
+export const DEMO_RESET_KEYS: readonly string[] = [
+  STORAGE_KEYS.observations,
+  STORAGE_KEYS.equipment,
+  STORAGE_KEYS.equipmentDocuments,
+  STORAGE_KEYS.inspections,
+  STORAGE_KEYS.meta,
+];

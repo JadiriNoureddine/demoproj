@@ -179,6 +179,8 @@ export interface InspectionDraft {
   submissionKey: string;
   inspectionDate: string;
   responsible: string;
+  /** Personne du module Personnel désignée responsable (facultatif). */
+  responsibleId?: string | null;
   correctionDeadline: string;
   checkpoints: CheckpointDraft[];
 }
@@ -230,6 +232,7 @@ export async function saveInspection(
         submissionKey: draft.submissionKey,
         inspectionDate: draft.inspectionDate,
         responsible: draft.responsible,
+        responsibleId: draft.responsibleId ?? null,
         correctionDeadline: draft.correctionDeadline || null,
         answers,
       },

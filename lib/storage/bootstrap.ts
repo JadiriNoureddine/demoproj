@@ -7,9 +7,13 @@
  *   ajout des 2 observations liées à cette inspection, sans modifier les observations
  *   existantes. Un indicateur dans `meta` garantit que cela n'a lieu qu'une fois.
  *
+ * - v1.2.0 : graine du module Personnel (fiches, 24 rubriques par personne, justificatifs
+ *   fictifs), une seule fois, uniquement si la clé du personnel est absente.
+ *
  * Rien n'est jamais effacé : une donnée illisible est laissée intacte.
  */
 import { buildEquipmentSeed } from "@/data/equipment-seed";
+import { buildPersonnelSeed } from "@/data/personnel-seed";
 import { buildSeedObservations } from "@/data/seed";
 import { todayIso } from "@/lib/dates";
 import { STORAGE_KEYS } from "@/lib/storage/keys";
@@ -17,11 +21,12 @@ import { kvCommit, kvGet } from "@/lib/storage/kv";
 import { sanitizeObservation } from "@/lib/storage/sanitize";
 import type { Observation } from "@/types/observation";
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 interface Meta {
   schemaVersion: number;
   equipmentSeeded: boolean;
+  personnelSeeded: boolean;
 }
 
 function readMeta(): Meta {
@@ -33,12 +38,13 @@ function readMeta(): Meta {
       return {
         schemaVersion: typeof m.schemaVersion === "number" ? m.schemaVersion : 1,
         equipmentSeeded: m.equipmentSeeded === true,
+        personnelSeeded: m.personnelSeeded === true,
       };
     }
   } catch {
     // Méta illisible : considérée comme absente.
   }
-  return { schemaVersion: 1, equipmentSeeded: false };
+  return { schemaVersion: 1, equipmentSeeded: false, personnelSeeded: false };
 }
 
 /** Liste lisible, `null` si le contenu est corrompu (il ne sera alors pas réécrit). */
@@ -86,7 +92,21 @@ export function runBootstrap(today: string = todayIso()) {
     }
     meta.equipmentSeeded = true;
   }
-  meta.schemaVersion = CURRENT_SCHEMA_VERSION;
+  if (!meta.personnelSeeded) {
+    // Une liste existante (même vide ou illisible) n'est jamais remplacée.
+    if (kvGet(STORAGE_KEYS.personnel) === null) {
+      const seed = buildPersonnelSeed(today);
+      entries.push([STORAGE_KEYS.personnel, JSON.stringify(seed.people)]);
+      if (kvGet(STORAGE_KEYS.personnelTrainings) === null) {
+        entries.push([STORAGE_KEYS.personnelTrainings, JSON.stringify(seed.trainings)]);
+      }
+      if (kvGet(STORAGE_KEYS.personnelAttachments) === null) {
+        entries.push([STORAGE_KEYS.personnelAttachments, JSON.stringify(seed.attachments)]);
+      }
+    }
+    meta.personnelSeeded = true;
+  }
+  meta.schemaVersion = Math.max(meta.schemaVersion, CURRENT_SCHEMA_VERSION);
 
   if (observationsChanged && observations) entries.push([STORAGE_KEYS.observations, JSON.stringify(observations)]);
   entries.push([STORAGE_KEYS.meta, JSON.stringify(meta)]);

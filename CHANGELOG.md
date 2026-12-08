@@ -4,6 +4,48 @@ Toutes les évolutions notables de la démonstration GMC HSE sont consignées ic
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.2.0] — 2026-12-08
+
+### Ajouté
+
+- **Module « Personnel et formations »**, activé dans la barre latérale (`/personnel`).
+  - Recherche par chantier et texte (nom, CIN, fonction, entreprise), insensible à la casse et aux
+    accents ; bouton « Actualiser » qui relit les données enregistrées sans rien effacer.
+  - Matrice défilante (horizontalement et verticalement) avec colonne « Nom & prénom » et en-tête fixes :
+    4 colonnes d'identité et les 24 rubriques de formation, dans l'ordre de référence et avec des
+    identifiants stables. « Formation équipement mobile » et « Équipements mobiles » restent distinctes.
+  - Case de statut : pastille, statut calculé, échéance éventuelle et nombre de justificatifs.
+  - Fenêtre de rubrique : état (À renseigner, Non concerné, Manquant, OK sans échéance, Formation avec
+    échéance), une seule date — l'échéance —, statut recalculé immédiatement, commentaire et justificatifs.
+  - Justificatifs multiples (PDF, JPEG, PNG, WebP, 8 Mo) stockés dans IndexedDB : ajout, aperçu,
+    téléchargement, retrait avec confirmation ; fichier introuvable signalé.
+  - Ajout et modification des fiches ; CIN unique parmi les fiches actives (comparaison normalisée) ;
+    24 rubriques initialisées « À renseigner ».
+  - Fiche détaillée avec synthèse des 24 rubriques et actions Modifier, Consulter les formations,
+    Déplacer vers la corbeille, Fermer.
+  - Corbeille du personnel : suppression réversible, restauration avec l'identifiant, les rubriques et les
+    justificatifs d'origine ; conflit de CIN géré sans écrasement.
+  - 14 personnes fictives (CIN DEMO001…) sur les 3 chantiers, illustrant les 7 statuts affichés, et un
+    justificatif PDF fictif.
+- Sélecteur de responsable commun aux observations, actions correctives et inspections : il ajoute le
+  personnel actif du chantier aux responsables existants et enregistre un `responsibleId` facultatif.
+- Tests : statuts des formations (seuils de 0 et 10 jours, changement d'heure), ordre des rubriques,
+  recherche, CIN, justificatifs (y compris échec d'enregistrement), corbeille, migration v1.1 → v1.2 et
+  affectations historiques.
+
+### Modifié
+
+- Calcul des échéances partagé (`lib/expiration.ts`) entre les documents des matériels et les formations.
+- « Restaurer les données de démonstration » ne modifie plus que les observations, matériels, documents
+  et inspections ; le personnel est conservé.
+
+### Compatibilité
+
+- Migration unique et non destructive (schéma 3) : les observations, matériels, documents, inspections et
+  fichiers IndexedDB existants sont conservés à l'identique.
+- `responsibleId` est facultatif : les observations et inspections existantes restent lisibles telles
+  quelles, et le nom enregistré reste celui affiché, même si la personne est renommée ou supprimée.
+
 ## [1.1.0] — 2026-12-08
 
 ### Ajouté

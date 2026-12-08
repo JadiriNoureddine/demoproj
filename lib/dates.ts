@@ -52,3 +52,11 @@ export function addDays(value: IsoDate, days: number): IsoDate {
   const date = new Date(toUtcDay(value) + days * 86_400_000);
   return date.toISOString().slice(0, 10);
 }
+
+/** Jour local (AAAA-MM-JJ) d'un horodatage ISO, ex. date de mise à la corbeille. */
+export function localDateOf(timestamp: string | null | undefined): IsoDate | null {
+  if (!timestamp) return null;
+  const d = new Date(timestamp);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

@@ -1,12 +1,13 @@
-# GMC HSE – Observations, équipements et inspections (démonstration)
+# GMC HSE – Observations, équipements, personnel et formations (démonstration)
 
-Version **1.1.0** — voir le [CHANGELOG](CHANGELOG.md).
+Version **1.2.0** — voir le [CHANGELOG](CHANGELOG.md).
 
 Application web de démonstration pour **GMC (La Générale des Mines et Carrières)** : gestion des
 observations HSE (Santé, Sécurité, Environnement) sur chantier. Elle sert à présenter le produit :
 ce n'est pas un système de production. Les données sont **fictives** et restent dans le navigateur.
 
-Deux modules sont implémentés : **Observations** (v1.0.0) et **Équipements et inspections** (v1.1.0).
+Trois modules sont implémentés : **Observations** (v1.0.0), **Équipements et inspections** (v1.1.0) et
+**Personnel et formations** (v1.2.0).
 Les autres entrées du menu affichent « Module à venir ».
 
 ## Fonctionnalités
@@ -57,6 +58,38 @@ Les autres entrées du menu affichent « Module à venir ».
   + 10 jours = 12/10/2026). Les retards sont signalés en rouge. Ce planning est indicatif et ne certifie
   pas la conformité réglementaire
 
+### Module Personnel et formations (v1.2.0)
+
+- Recherche par chantier et texte libre (nom, CIN, fonction, entreprise), insensible à la casse et aux
+  accents. « Actualiser » relit les données enregistrées sans rien effacer
+- Matrice personnel × **24 rubriques** de formation et d'habilitation, dans l'ordre de référence
+  (`data/training-categories.ts`, identifiants stables). Elle défile horizontalement et verticalement dans
+  son propre cadre ; la colonne « Nom & prénom » et l'en-tête restent visibles
+- Chaque case affiche une pastille, le statut calculé, l'échéance éventuelle et le nombre de justificatifs
+  (ou « Aucun justificatif », indépendamment du statut d'échéance)
+- **Une seule date par rubrique : l'échéance.** États saisissables : À renseigner, Non concerné, Manquant,
+  OK sans échéance, Formation avec échéance (échéance obligatoire). Statuts affichés, calculés en jours
+  calendaires : Valide (plus de 10 jours), Échéance proche (0 à 10 jours), Expiré, Manquant,
+  OK sans échéance, Non concerné, À renseigner
+- Plusieurs justificatifs par rubrique (PDF, JPEG, PNG, WebP, 8 Mo maximum) : ajout, aperçu,
+  téléchargement et retrait avec confirmation. Les fichiers sont des blobs IndexedDB ; un fichier
+  introuvable est signalé
+- Ajout et modification d'une personne (Nom, Prénom, CIN, Fonction, Entreprise, Chantier). La CIN est
+  unique parmi les fiches actives (comparaison normalisée) et l'identifiant interne en est indépendant.
+  Une nouvelle personne a ses 24 rubriques « À renseigner » : personne n'est déclaré formé ou apte d'office
+- Fiche détaillée : identité, synthèse des 24 rubriques (valides, échéances proches, expirées ou
+  manquantes, non concernées ou à renseigner), accès à chaque rubrique, Modifier, Consulter les formations,
+  Déplacer vers la corbeille
+- **Corbeille** : suppression réversible (`deletedAt`). La fiche, ses 24 rubriques, ses échéances et ses
+  justificatifs sont conservés et restaurés avec le même identifiant. Si la CIN a été reprise par une fiche
+  active, la restauration est refusée sans rien écraser et une nouvelle CIN est demandée
+- **Intégration** : les sélecteurs de responsable (nouvelle observation, action corrective, inspection)
+  proposent, en plus des responsables existants, le personnel actif du chantier concerné. Le nom est
+  enregistré tel quel avec un `responsibleId` facultatif : renommer ou supprimer une personne ne modifie
+  pas l'historique. Le statut des formations ne bloque aucune action existante
+- Ces statuts sont un **suivi administratif de démonstration** : ils ne certifient ni l'aptitude médicale,
+  ni la compétence, ni la conformité réglementaire
+
 ## Stack technique
 
 | Élément | Choix |
@@ -79,6 +112,7 @@ app/
   page.tsx                   Redirige vers /observations
   observations/page.tsx      Module Observations
   equipements/page.tsx       Module Équipements et inspections
+  personnel/page.tsx         Module Personnel et formations
   [module]/page.tsx          Modules « à venir » (générés statiquement)
 components/
   layout/                    Barre latérale, menu mobile, en-tête, logo provisoire
@@ -87,6 +121,9 @@ components/
   equipment/                 EquipmentPage, EquipmentTable, EquipmentFormDialog, EquipmentDocumentDialog,
                              DocumentStatusCard, InspectionFormDialog, InspectionCheckpoint,
                              InspectionProgress, InspectionHistory, InspectionDetailsDialog…
+  personnel/                 PersonnelPage, PersonnelFilters, PersonnelMatrix, PersonnelForm,
+                             PersonnelDetailsModal, TrainingStatusCard, TrainingDetailsModal,
+                             PersonnelRecycleBin, AttachmentManager, ResponsibleSelect (partagé)
   ui/                        Composants de base (Button, Input, Dialog, ConfirmDialog, Badge…)
 data/
   config.ts                  Listes partagées (domaines, chantiers, catégories, statuts, responsables…)
@@ -95,11 +132,17 @@ data/
   navigation.ts              Entrées du menu
   seed.ts                    Les 15 observations fictives de départ
   equipment-seed.ts          Matériels, documents et inspection de démonstration
-hooks/                       useObservations, useEquipment…, useImageUrl, useToday, usePrintSlot
+  training-categories.ts     Les 24 rubriques (identifiants stables, ordre d'affichage)
+  personnel-config.ts        États des rubriques, légende, fonctions proposées
+  personnel-seed.ts          14 personnes fictives (CIN DEMO001…) et leurs rubriques
+hooks/                       useObservations, useEquipment…, usePersonnel…, useImageUrl, useToday, usePrintSlot
 lib/
   storage/                   kv (LocalStorage, repli en mémoire, écriture tout ou rien), collections,
                              validation des données relues, initialisation et migrations
-  stores.ts                  Collections : observations, matériels, documents, inspections
+  stores.ts                  Collections : observations, matériels, documents, inspections,
+                             personnel, rubriques, justificatifs
+  expiration.ts              Calcul partagé des échéances (documents et formations)
+  personnel/                 Logique pure (normalisation, recherche, CIN, statuts) et actions
   equipment/                 Logique métier pure (statut des documents, planning, création des
                              inspections et des observations liées) et actions de persistance
   observations-store.ts      Opérations sur les observations
@@ -110,9 +153,10 @@ lib/
   observation-utils.ts       Filtrage, recherche, export CSV
   dates.ts, utils.ts
 types/observation.ts         Types du domaine (union discriminée anomalie / bonne pratique, champ `source` facultatif)
+types/personnel.ts           Person, TrainingCategory, PersonTraining, Attachment
 types/equipment.ts           Equipment, EquipmentDocument, Inspection, InspectionResult, ChecklistTemplate
 tests/                       Tests Vitest
-public/demo/                 Illustrations SVG des données de démonstration
+public/demo/                 Illustrations SVG et justificatif PDF fictif des données de démonstration
 ```
 
 **Adapter la démo** : les listes de valeurs se trouvent dans `data/config.ts` et
@@ -141,12 +185,23 @@ matériel est recalculé à partir des observations liées non clôturées.
 
 - Clés LocalStorage : `gmc-hse-demo:observations:v1` (inchangée depuis v1.0.0),
   `gmc-hse-demo:equipment:v1`, `gmc-hse-demo:equipment-documents:v1`, `gmc-hse-demo:inspections:v1` et
-  `gmc-hse-demo:meta`, qui garde la trace des initialisations et migrations déjà faites.
+  `gmc-hse-demo:meta`, qui garde la trace des initialisations et migrations déjà faites. Module Personnel
+  (v1.2.0) : `gmc-hse-demo:personnel:v1`, `gmc-hse-demo:personnel-trainings:v1` (un suivi par couple
+  personne / rubrique) et `gmc-hse-demo:personnel-attachments:v1` (métadonnées des justificatifs).
 - Au premier chargement, les 15 observations de démonstration sont écrites. **Migration v1.1.0** : elle
   n'a lieu qu'une fois et n'efface rien. Elle ajoute les matériels, les documents (avec des dates calculées
   par rapport à ce jour-là) et une inspection de la pelle PE520. Les deux observations liées à cette
   inspection reçoivent des références qui suivent les observations existantes. Les observations créées en
   v1.0.0 restent intactes et un contenu illisible n'est jamais réécrit.
+- **Migration v1.2.0** (schéma 3) : une seule fois, et seulement si la clé du personnel est absente, elle
+  ajoute 14 personnes fictives, leurs 24 rubriques (échéances calculées par rapport au jour de
+  l'initialisation) et des justificatifs fictifs `demo:justificatif-demo#…` (fichier
+  `public/demo/justificatif-demo.pdf`). Aucune donnée existante n'est modifiée ; une liste vidée par
+  l'utilisateur n'est jamais réinitialisée. « Restaurer les données de démonstration » (page Observations)
+  ne touche pas au personnel.
+- Enregistrement d'une rubrique : les nouveaux fichiers sont d'abord copiés dans IndexedDB, puis le suivi
+  et les métadonnées sont écrits en une seule opération. En cas d'échec, les fichiers copiés sont supprimés ;
+  les fichiers retirés ne sont effacés qu'après un enregistrement réussi.
 - Les photos et pièces jointes sont enregistrées sous forme de blobs dans IndexedDB (base `gmc-hse-demo`,
   magasin `images`, inchangés). Les enregistrements ne conservent que l'identifiant du fichier. Une photo
   partagée entre une inspection et son observation n'est supprimée que lorsque plus rien ne la référence. Les illustrations de démonstration utilisent
@@ -195,7 +250,7 @@ Scripts disponibles :
 | `npm run dev` | Serveur de développement |
 | `npm run lint` | ESLint (configuration Next.js) |
 | `npm run typecheck` | Génération des types de routes et contrôle TypeScript |
-| `npm test` | Tests Vitest : statut des documents, planning, génération des observations, idempotence, compatibilité des données |
+| `npm test` | Tests Vitest : statut des documents et des formations, planning, génération des observations, idempotence, personnel (CIN, corbeille, justificatifs), migrations et compatibilité des données |
 | `npm run build` | Build de production |
 | `npm start` | Serveur de production (après `npm run build`) |
 
@@ -220,4 +275,5 @@ navigateur.
 
 *Version de démonstration : les noms, entreprises, matériels et situations sont fictifs. Le logo GMC est
 un logo typographique provisoire. Les checklists sont des exemples, non réglementaires, et le planning
-d'inspection ne certifie aucune conformité réglementaire.*
+d'inspection ne certifie aucune conformité réglementaire. Le personnel, les CIN et les justificatifs sont
+fictifs ; le suivi des formations est administratif et ne certifie ni aptitude médicale, ni compétence.*

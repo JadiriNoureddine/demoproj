@@ -157,3 +157,33 @@ export async function resolveImageUrl(ref: ImageRef): Promise<{ url: string; rev
   if (!blob) return null;
   return { url: URL.createObjectURL(blob), revoke: true };
 }
+
+const DEMO_EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+
+/**
+ * Contenu d'un justificatif : blob IndexedDB, ou fichier fictif de démonstration
+ * (`demo:nom` → `/demo/nom.pdf`). `null` si le fichier est introuvable.
+ */
+export async function getAttachmentBlob(id: string, mimeType: string): Promise<Blob | null> {
+  if (isDemoImage(id)) {
+    const ext = DEMO_EXTENSIONS[mimeType] ?? "svg";
+    // `demo:nom#suffixe` : le suffixe rend l'identifiant unique, le fichier fictif est partagé.
+    const name = id.slice("demo:".length).split("#")[0];
+    const response = await fetch(`/demo/${name}.${ext}`);
+    return response.ok ? await response.blob() : null;
+  }
+  const file = await getStoredFile(id);
+  return file?.blob ?? null;
+}
+
+/** Vérifie la présence d'un fichier sans le charger (pour signaler un justificatif introuvable). */
+export async function fileExists(id: string): Promise<boolean> {
+  if (isDemoImage(id)) return true;
+  const count = await run<number>("readonly", (store) => store.count(id));
+  return count > 0;
+}

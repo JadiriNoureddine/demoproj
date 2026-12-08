@@ -60,4 +60,4 @@ export const IMAGE_ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as
 export const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
 
 /** Version affichée de l'application (doit correspondre à package.json). */
-export const APP_VERSION = "1.1.0";
+export const APP_VERSION = "1.2.0";

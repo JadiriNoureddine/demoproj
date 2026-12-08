@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader, NO_IMAGE } from "@/components/observations/image-uploader";
-import { PRIORITIES, RESPONSIBLES, STATUSES, UNASSIGNED, UNASSIGNED_LABEL } from "@/data/config";
+import { ResponsibleSelect } from "@/components/personnel/responsible-select";
+import { PRIORITIES, STATUSES, UNASSIGNED_LABEL } from "@/data/config";
 import { useToday } from "@/hooks/use-today";
 import { saveCorrection } from "@/lib/observation-actions";
 import type { AnomalyObservation, ImageValue, Priority, Status } from "@/types/observation";
@@ -44,6 +45,7 @@ export function CorrectionDialog({
 function CorrectionForm({ observation, onDone }: { observation: AnomalyObservation; onDone: () => void }) {
   const today = useToday();
   const [responsible, setResponsible] = useState(observation.responsible);
+  const [responsibleId, setResponsibleId] = useState<string | null>(observation.responsibleId ?? null);
   const [priority, setPriority] = useState<Priority>(observation.priority);
   const [status, setStatus] = useState<Status>(observation.status === "À traiter" ? "En cours" : observation.status);
   const [description, setDescription] = useState(observation.correction?.description ?? "");
@@ -70,7 +72,7 @@ function CorrectionForm({ observation, onDone }: { observation: AnomalyObservati
     }
     setSaving(true);
     try {
-      await saveCorrection(observation, { responsible, priority, status, description, photo, closedAt, recordedAt: today });
+      await saveCorrection(observation, { responsible, responsibleId, priority, status, description, photo, closedAt, recordedAt: today });
       toast.success(status === "Clôturée" ? "Correction enregistrée et observation clôturée" : "Action corrective enregistrée", {
         description: observation.id,
       });
@@ -89,13 +91,17 @@ function CorrectionForm({ observation, onDone }: { observation: AnomalyObservati
       <DialogBody className="space-y-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Responsable" htmlFor="c-responsible" className="sm:col-span-2">
-            <NativeSelect id="c-responsible" value={responsible} onChange={(e) => setResponsible(e.target.value)}>
-              <option value={UNASSIGNED}>{UNASSIGNED_LABEL}</option>
-              {RESPONSIBLES.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-              {responsible && !(RESPONSIBLES as readonly string[]).includes(responsible) ? <option>{responsible}</option> : null}
-            </NativeSelect>
+            <ResponsibleSelect
+              id="c-responsible"
+              value={responsible}
+              responsibleId={responsibleId}
+              site={observation.site}
+              emptyLabel={UNASSIGNED_LABEL}
+              onChange={(name, id) => {
+                setResponsible(name);
+                setResponsibleId(id);
+              }}
+            />
           </Field>
           <Field label="Priorité" htmlFor="c-priority">
             <NativeSelect id="c-priority" value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>

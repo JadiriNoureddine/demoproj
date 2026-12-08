@@ -10,15 +10,14 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader, NO_IMAGE } from "@/components/observations/image-uploader";
+import { ResponsibleSelect } from "@/components/personnel/responsible-select";
 import {
   CATEGORIES,
   DOMAINS,
   PRIORITIES,
-  RESPONSIBLES,
   SITES,
   SITUATIONS,
   STATUSES,
-  UNASSIGNED,
   UNASSIGNED_LABEL,
 } from "@/data/config";
 import { useToday } from "@/hooks/use-today";
@@ -110,8 +109,12 @@ function ObservationForm({
   }
 
   function set<K extends keyof ObservationFormValues>(key: K, value: ObservationFormValues[K]) {
-    const next = { ...values, [key]: value };
-    if (key === "status" && value === "Clôturée" && !next.closedAt) next.closedAt = today;
+    setMany({ [key]: value } as Partial<ObservationFormValues>);
+  }
+
+  function setMany(patch: Partial<ObservationFormValues>) {
+    const next = { ...values, ...patch };
+    if (patch.status === "Clôturée" && !next.closedAt) next.closedAt = today;
     setValues(next);
     onDirty();
     revalidate(next, photo);
@@ -368,15 +371,14 @@ function ObservationForm({
                 </NativeSelect>
               </Field>
               <Field label="Responsable" htmlFor="f-responsible">
-                <NativeSelect id="f-responsible" value={values.responsible} onChange={(e) => set("responsible", e.target.value)}>
-                  <option value={UNASSIGNED}>{UNASSIGNED_LABEL}</option>
-                  {RESPONSIBLES.map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                  {values.responsible && !(RESPONSIBLES as readonly string[]).includes(values.responsible) ? (
-                    <option>{values.responsible}</option>
-                  ) : null}
-                </NativeSelect>
+                <ResponsibleSelect
+                  id="f-responsible"
+                  value={values.responsible}
+                  responsibleId={values.responsibleId}
+                  site={values.site}
+                  emptyLabel={UNASSIGNED_LABEL}
+                  onChange={(name, responsibleId) => setMany({ responsible: name, responsibleId: responsibleId ?? "" })}
+                />
               </Field>
               <Field label="Clôture prévue" htmlFor="f-dueDate" error={errors.dueDate} hint="Échéance de traitement de l'anomalie.">
                 <Input

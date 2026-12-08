@@ -1,3 +1,4 @@
+import type { ExpiryStatus, StatusTone } from "@/lib/expiration";
 import type {
   DOCUMENT_STATES,
   DOCUMENT_TYPES,
@@ -54,14 +55,9 @@ export interface EquipmentDocument {
   updatedAt: string;
 }
 
-export type DocumentTone = "green" | "orange" | "red" | "grey";
-
-export interface DocumentStatus {
-  tone: DocumentTone;
-  label: string;
-  /** Jours calendaires restants (documents avec échéance uniquement). */
-  daysRemaining: number | null;
-}
+/** Couleur et statut d'un document (calcul partagé : `lib/expiration.ts`). */
+export type DocumentTone = StatusTone;
+export type DocumentStatus = ExpiryStatus;
 
 export interface ChecklistCheckpoint {
   /** Identifiant stable, ex. « PH-05 ». */
@@ -124,6 +120,8 @@ export interface Inspection {
   equipment: EquipmentSnapshot;
   inspectionDate: IsoDate;
   responsible: string;
+  /** Personne du module Personnel désignée responsable (facultatif, v1.2.0). */
+  responsibleId?: string;
   correctionDeadline: IsoDate | null;
   checklistTemplateId: string;
   checklistTemplateName: string;

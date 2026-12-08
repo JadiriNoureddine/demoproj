@@ -67,7 +67,7 @@ export const DOCUMENT_STATE_LABELS = {
 } as const;
 
 /** Seuil (en jours calendaires) en dessous duquel une échéance passe à l'orange. */
-export const DOCUMENT_WARNING_DAYS = 10;
+export { EXPIRY_WARNING_DAYS as DOCUMENT_WARNING_DAYS } from "@/lib/expiration";
 
 export const ATTACHMENT_ACCEPTED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"] as const;
 export const ATTACHMENT_MAX_BYTES = 8 * 1024 * 1024;

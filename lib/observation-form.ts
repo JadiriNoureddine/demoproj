@@ -26,6 +26,8 @@ export interface ObservationFormValues {
   concernedCompany: string;
   priority: Priority;
   responsible: string;
+  /** Identifiant de la personne du module Personnel ("" si aucun). */
+  responsibleId: string;
   dueDate: string;
   closedAt: string;
 }
@@ -48,6 +50,7 @@ export function emptyFormValues(today: string): ObservationFormValues {
     concernedCompany: "",
     priority: "Modérée",
     responsible: UNASSIGNED,
+    responsibleId: "",
     dueDate: "",
     closedAt: "",
   };
@@ -75,6 +78,7 @@ export function valuesFromObservation(o: Observation, today: string): Observatio
     concernedCompany: o.concernedCompany,
     priority: o.priority,
     responsible: o.responsible,
+    responsibleId: o.responsibleId ?? "",
     dueDate: o.dueDate ?? "",
     closedAt: o.closedAt ?? "",
   };

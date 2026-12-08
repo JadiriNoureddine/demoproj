@@ -75,6 +75,12 @@ export interface AnomalyObservation extends ObservationBase {
   priority: Priority;
   /** Nom du responsable, chaîne vide si non affecté. */
   responsible: string;
+  /**
+   * Identifiant de la personne du module Personnel, si le responsable y a été choisi (v1.2.0).
+   * Le nom ci-dessus reste celui enregistré à la création : renommer ou supprimer la
+   * personne ne modifie pas l'historique.
+   */
+  responsibleId?: string;
   /** Clôture prévue (échéance). */
   dueDate: IsoDate | null;
   /** Clôture effective. */

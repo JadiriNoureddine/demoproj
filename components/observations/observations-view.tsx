@@ -161,7 +161,7 @@ export function ObservationsView() {
         open={confirmReset}
         onOpenChange={setConfirmReset}
         title="Restaurer les données de démonstration ?"
-        description="Toutes les données de ce navigateur (observations, matériels, documents, inspections et fichiers joints) seront remplacées par les données d'exemple."
+        description="Les observations, matériels, documents, inspections et leurs fichiers joints de ce navigateur seront remplacés par les données d'exemple. Le personnel et ses justificatifs ne sont pas modifiés."
         confirmLabel="Restaurer"
         onConfirm={handleResetDemo}
       />

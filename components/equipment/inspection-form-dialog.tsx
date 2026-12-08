@@ -8,12 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { NO_IMAGE } from "@/components/observations/image-uploader";
 import { InspectionCheckpoint, type CheckpointErrors } from "@/components/equipment/inspection-checkpoint";
 import { InspectionProgress } from "@/components/equipment/inspection-progress";
 import { findChecklistTemplate, isTemplateCompatible } from "@/data/checklists";
-import { RESPONSIBLES } from "@/data/config";
+import { ResponsibleSelect } from "@/components/personnel/responsible-select";
 import { useToday } from "@/hooks/use-today";
 import { saveInspection, type CheckpointDraft, type InspectionDraft } from "@/lib/equipment/equipment-actions";
 import { pluralize, randomId } from "@/lib/utils";
@@ -73,6 +72,7 @@ function InspectionForm({
     submissionKey: `insp-${randomId()}`,
     inspectionDate: today,
     responsible: "",
+    responsibleId: null,
     correctionDeadline: "",
     checkpoints: template.checkpoints.map(
       (c): CheckpointDraft => ({ checkpointId: c.id, result: "", description: "", domain: "Sécurité (SOR)", priority: "Modérée", photo: NO_IMAGE }),
@@ -187,17 +187,19 @@ function InspectionForm({
             />
           </Field>
           <Field label="Responsable des non-conformités" htmlFor="insp-resp" required={nonConforming > 0} error={errors.responsible}>
-            <NativeSelect
+            <ResponsibleSelect
               id="insp-resp"
               value={draft.responsible}
-              onChange={(e) => setGeneral("responsible", e.target.value)}
+              responsibleId={draft.responsibleId}
+              site={equipment.site}
+              emptyLabel="Désigner un responsable"
+              onChange={(name, responsibleId) => {
+                setDraft((d) => ({ ...d, responsible: name, responsibleId }));
+                setErrors((e) => ({ ...e, responsible: undefined }));
+                onDirty();
+              }}
               aria-invalid={errors.responsible ? true : undefined}
-            >
-              <option value="">Désigner un responsable</option>
-              {RESPONSIBLES.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </NativeSelect>
+            />
           </Field>
           <Field label="Échéance de correction des anomalies" htmlFor="insp-deadline" required={nonConforming > 0} error={errors.correctionDeadline}>
             <Input

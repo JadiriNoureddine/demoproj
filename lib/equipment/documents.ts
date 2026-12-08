@@ -1,5 +1,5 @@
-import { DOCUMENT_TYPES, DOCUMENT_WARNING_DAYS } from "@/data/equipment-config";
-import { diffCalendarDays, formatDate } from "@/lib/dates";
+import { DOCUMENT_TYPES } from "@/data/equipment-config";
+import { expiryDetail, expiryStatus } from "@/lib/expiration";
 import type { DocumentStatus, DocumentTone, DocumentType, Equipment, EquipmentDocument } from "@/types/equipment";
 
 /**
@@ -18,13 +18,8 @@ export function documentStatus(doc: EquipmentDocument | undefined, today: string
       return { tone: "red", label: "Manquant", daysRemaining: null };
     case "sans_echeance":
       return { tone: "green", label: "Sans échéance", daysRemaining: null };
-    case "avec_echeance": {
-      if (!doc.expirationDate || !today) return { tone: "grey", label: "À renseigner", daysRemaining: null };
-      const days = diffCalendarDays(today, doc.expirationDate);
-      if (days < 0) return { tone: "red", label: "Expiré", daysRemaining: days };
-      if (days <= DOCUMENT_WARNING_DAYS) return { tone: "orange", label: "Échéance proche", daysRemaining: days };
-      return { tone: "green", label: "Valide", daysRemaining: days };
-    }
+    case "avec_echeance":
+      return expiryStatus(doc.expirationDate, today);
     default:
       return { tone: "grey", label: "À renseigner", daysRemaining: null };
   }
@@ -32,14 +27,8 @@ export function documentStatus(doc: EquipmentDocument | undefined, today: string
 
 /** Texte secondaire d'une case document (date d'échéance, jours restants). */
 export function documentStatusDetail(doc: EquipmentDocument | undefined, status: DocumentStatus): string | null {
-  if (!doc || doc.state !== "avec_echeance" || !doc.expirationDate) return null;
-  const date = formatDate(doc.expirationDate);
-  const d = status.daysRemaining;
-  if (d === null) return date;
-  if (d < 0) return `${date} · depuis ${-d} j`;
-  if (d === 0) return `${date} · aujourd'hui`;
-  if (d <= 10) return `${date} · dans ${d} j`;
-  return date;
+  if (!doc || doc.state !== "avec_echeance") return null;
+  return expiryDetail(doc.expirationDate, status.daysRemaining);
 }
 
 export const DOCUMENT_TONE_LABELS: Record<DocumentTone, string> = {

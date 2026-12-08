@@ -5,7 +5,15 @@
 import { runBootstrap } from "@/lib/storage/bootstrap";
 import { createCollection, setBootstrap } from "@/lib/storage/collection";
 import { STORAGE_KEYS } from "@/lib/storage/keys";
-import { sanitizeDocument, sanitizeEquipment, sanitizeInspection, sanitizeObservation } from "@/lib/storage/sanitize";
+import {
+  sanitizeAttachment,
+  sanitizeDocument,
+  sanitizeEquipment,
+  sanitizeInspection,
+  sanitizeObservation,
+  sanitizePerson,
+  sanitizeTraining,
+} from "@/lib/storage/sanitize";
 
 setBootstrap(() => runBootstrap());
 
@@ -13,3 +21,6 @@ export const observationsCollection = createCollection(STORAGE_KEYS.observations
 export const equipmentCollection = createCollection(STORAGE_KEYS.equipment, sanitizeEquipment);
 export const documentsCollection = createCollection(STORAGE_KEYS.equipmentDocuments, sanitizeDocument);
 export const inspectionsCollection = createCollection(STORAGE_KEYS.inspections, sanitizeInspection);
+export const personnelCollection = createCollection(STORAGE_KEYS.personnel, sanitizePerson);
+export const trainingsCollection = createCollection(STORAGE_KEYS.personnelTrainings, sanitizeTraining);
+export const personnelAttachmentsCollection = createCollection(STORAGE_KEYS.personnelAttachments, sanitizeAttachment);
