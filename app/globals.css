@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+
+  /* Identité GMC / HSE */
+  --color-navy: #112d3e;
+  --color-navy-light: #1a3a4d;
+  --color-navy-line: #304957;
+  --color-navy-text: #b9cbd5;
+  --color-brand-teal: #087d7d;
+  --color-brand-teal-dark: #066767;
+  --color-brand-green: #17634a;
+  --color-brand-green-dark: #114d39;
+  --color-gmc-green: #237343;
+  --color-gmc-grey: #52615b;
+  --color-safety-bg: #edf6f1;
+  --color-safety-line: #dfebe5;
+
+  /* Surfaces & texte */
+  --color-app: #edf2f6;
+  --color-surface-muted: #f1f5f7;
+  --color-surface-subtle: #f7f9fa;
+  --color-line: #dce3e7;
+  --color-line-soft: #e9edf0;
+  --color-ink: #142c3b;
+  --color-ink-soft: #43535c;
+  --color-ink-muted: #687780;
+  --color-ink-faint: #9aa7ae;
+
+  /* Statuts */
+  --color-status-todo: #9b542e;
+  --color-status-todo-bg: #fff0e5;
+  --color-status-progress: #1f5f99;
+  --color-status-progress-bg: #e6f0fa;
+  --color-status-review: #6a3fa0;
+  --color-status-review-bg: #f1eafa;
+  --color-status-closed: #267452;
+  --color-status-closed-bg: #e4f2eb;
+  --color-danger: #c03b3b;
+  --color-warning: #9a741d;
+
+  --shadow-card: 0 1px 2px rgb(20 44 59 / 0.04), 0 1px 3px rgb(20 44 59 / 0.04);
+  --shadow-modal: 0 20px 70px rgb(20 44 59 / 0.27);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-app);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* ---------- Impression : seul le rapport d'observation est imprimé ---------- */
+.print-report {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body > *:not(.print-report) {
+    display: none !important;
+  }
+
+  .print-report {
+    display: block !important;
+    color: #142c3b;
+    font-size: 11pt;
+  }
+
+  .print-report * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

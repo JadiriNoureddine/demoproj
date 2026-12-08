@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Illustration de démonstration : Armoire électrique ouverte">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4e1e8"/><stop offset="1" stop-color="#eff4f6"/></linearGradient></defs>
+<rect width="640" height="420" fill="url(#s)"/>
+<rect y="290" width="640" height="130" fill="#b8aa8f"/>
+<rect x="230" y="110" width="150" height="180" rx="6" fill="#d9dde0" stroke="#7d878d" stroke-width="4"/><rect x="380" y="110" width="80" height="180" fill="#c2c8cc" transform="skewY(-12)" /><path d="M300 150 l-20 45 h25 l-15 45 l45 -60 h-25 l15 -30z" fill="#f2c230" stroke="#112d3e" stroke-width="3"/><path d="M260 290 C 300 330, 380 300, 470 340" stroke="#1d1d1d" stroke-width="8" fill="none"/><path d="M280 290 C 320 350, 420 320, 600 360" stroke="#d64545" stroke-width="8" fill="none"/>
+<rect x="0" y="380" width="640" height="40" fill="#112d3e" opacity=".82"/>
+<text x="20" y="406" font-family="Arial, sans-serif" font-size="16" fill="#fff">Photo de démonstration · Armoire électrique ouverte</text>
+</svg>

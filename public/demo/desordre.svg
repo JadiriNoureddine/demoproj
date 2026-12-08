@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Illustration de démonstration : Allée encombrée">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7e1e6"/><stop offset="1" stop-color="#f0f4f6"/></linearGradient></defs>
+<rect width="640" height="420" fill="url(#s)"/>
+<rect y="290" width="640" height="130" fill="#9b9b94"/>
+<g fill="#8a6b45"><rect x="150" y="250" width="140" height="18" transform="rotate(-6 220 260)"/><rect x="190" y="246" width="140" height="18" transform="rotate(1 220 260)"/><rect x="230" y="242" width="140" height="18" transform="rotate(8 220 260)"/></g><g stroke="#7d878d" stroke-width="10"><line x1="320" y1="290" x2="520" y2="200"/><line x1="332" y1="282" x2="510" y2="220"/><line x1="344" y1="274" x2="500" y2="240"/><line x1="356" y1="266" x2="490" y2="260"/></g>
+<rect x="0" y="380" width="640" height="40" fill="#112d3e" opacity=".82"/>
+<text x="20" y="406" font-family="Arial, sans-serif" font-size="16" fill="#fff">Photo de démonstration · Allée encombrée</text>
+</svg>

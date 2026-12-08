@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Illustration de démonstration : Fûts sur bac de rétention">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e5ea"/><stop offset="1" stop-color="#f2f6f8"/></linearGradient></defs>
+<rect width="640" height="420" fill="url(#s)"/>
+<rect y="290" width="640" height="130" fill="#b3a993"/>
+<rect x="170" y="262" width="300" height="34" rx="4" fill="#f2c230"/><rect x="200" y="170" width="62" height="96" rx="6" fill="#2f6f8f"/><rect x="200" y="195" width="62" height="6" fill="#244f66"/><rect x="200" y="235" width="62" height="6" fill="#244f66"/><rect x="280" y="170" width="62" height="96" rx="6" fill="#2f6f8f"/><rect x="280" y="195" width="62" height="6" fill="#244f66"/><rect x="280" y="235" width="62" height="6" fill="#244f66"/><rect x="360" y="170" width="62" height="96" rx="6" fill="#2f6f8f"/><rect x="360" y="195" width="62" height="6" fill="#244f66"/><rect x="360" y="235" width="62" height="6" fill="#244f66"/><path d="M500 120 l30 30 l50 -60" fill="none" stroke="#267452" stroke-width="14" stroke-linecap="round"/>
+<rect x="0" y="380" width="640" height="40" fill="#112d3e" opacity=".82"/>
+<text x="20" y="406" font-family="Arial, sans-serif" font-size="16" fill="#fff">Photo de démonstration · Fûts sur bac de rétention</text>
+</svg>

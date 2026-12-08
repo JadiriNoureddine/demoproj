@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Illustration de démonstration : Fûts sans rétention">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e5ea"/><stop offset="1" stop-color="#f2f6f8"/></linearGradient></defs>
+<rect width="640" height="420" fill="url(#s)"/>
+<rect y="290" width="640" height="130" fill="#8f8270"/>
+<rect x="200" y="190" width="62" height="96" rx="6" fill="#2f6f8f"/><rect x="200" y="215" width="62" height="6" fill="#244f66"/><rect x="200" y="255" width="62" height="6" fill="#244f66"/><rect x="280" y="190" width="62" height="96" rx="6" fill="#2f6f8f"/><rect x="280" y="215" width="62" height="6" fill="#244f66"/><rect x="280" y="255" width="62" height="6" fill="#244f66"/><rect x="360" y="190" width="62" height="96" rx="6" fill="#2f6f8f"/><rect x="360" y="215" width="62" height="6" fill="#244f66"/><rect x="360" y="255" width="62" height="6" fill="#244f66"/><ellipse cx="320" cy="320" rx="150" ry="20" fill="#3b3326" opacity=".55"/>
+<rect x="0" y="380" width="640" height="40" fill="#112d3e" opacity=".82"/>
+<text x="20" y="406" font-family="Arial, sans-serif" font-size="16" fill="#fff">Photo de démonstration · Fûts sans rétention</text>
+</svg>
