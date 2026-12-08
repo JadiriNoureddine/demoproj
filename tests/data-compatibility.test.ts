@@ -112,7 +112,7 @@ describe("premier lancement et données corrompues", () => {
 describe("version", () => {
   it("la version affichée correspond à package.json", () => {
     const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
-    expect(pkg.version).toBe("1.1.0");
+    expect(pkg.version).toBe("1.2.0");
     expect(APP_VERSION).toBe(pkg.version);
   });
 });

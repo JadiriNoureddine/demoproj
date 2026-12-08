@@ -3,7 +3,7 @@
  * générée. Elle n'est supprimée d'IndexedDB que lorsque plus aucun enregistrement ne l'utilise.
  */
 import { deleteImage } from "@/lib/image-db";
-import { documentsCollection, inspectionsCollection, observationsCollection } from "@/lib/stores";
+import { documentsCollection, inspectionsCollection, observationsCollection, trainingsCollection } from "@/lib/stores";
 
 export function referencedFileIds(): Set<string> {
   const refs = new Set<string>();
@@ -13,6 +13,8 @@ export function referencedFileIds(): Set<string> {
   }
   for (const i of inspectionsCollection.items()) for (const r of i.results) if (r.photoId) refs.add(r.photoId);
   for (const d of documentsCollection.items()) if (d.attachmentId) refs.add(d.attachmentId);
+  // Justificatifs du personnel, y compris ceux des fiches dans la corbeille (restaurables).
+  for (const t of trainingsCollection.items()) for (const id of t.attachmentIds) refs.add(id);
   return refs;
 }
 

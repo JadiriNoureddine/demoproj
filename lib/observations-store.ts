@@ -4,7 +4,7 @@
  */
 import { resetBootstrap } from "@/lib/storage/bootstrap";
 import { change, commit, invalidateAll } from "@/lib/storage/collection";
-import { ALL_STORAGE_KEYS } from "@/lib/storage/keys";
+import { DEMO_RESET_KEYS } from "@/lib/storage/keys";
 import { kvCommit, StorageWriteError } from "@/lib/storage/kv";
 import { nextObservationIds } from "@/lib/equipment/inspection-logic";
 import { documentsCollection, equipmentCollection, inspectionsCollection, observationsCollection } from "@/lib/stores";
@@ -56,12 +56,13 @@ export function snapshotAllData() {
 }
 
 /**
- * Restaure toutes les données de démonstration (observations, matériels, inspections)
- * afin de conserver des liens cohérents. Retourne les données remplacées.
+ * Restaure les données de démonstration des observations, matériels, documents et inspections
+ * (liés entre eux). Le personnel et ses justificatifs ne sont pas modifiés.
+ * Retourne les données remplacées.
  */
 export function resetDemoData() {
   const previous = snapshotAllData();
-  kvCommit(ALL_STORAGE_KEYS.map((key) => [key, null]));
+  kvCommit(DEMO_RESET_KEYS.map((key) => [key, null]));
   resetBootstrap();
   invalidateAll();
   return previous;

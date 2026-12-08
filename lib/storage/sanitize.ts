@@ -12,6 +12,7 @@ import {
   STATUSES,
 } from "@/data/config";
 import { DOCUMENT_STATES, DOCUMENT_TYPES, EQUIPMENT_KINDS, INSPECTION_RESULTS } from "@/data/equipment-config";
+import { TRAINING_STATES } from "@/data/personnel-config";
 import { isIsoDate } from "@/lib/dates";
 import type {
   Equipment,
@@ -20,6 +21,7 @@ import type {
   InspectionResult,
 } from "@/types/equipment";
 import type { AnomalyObservation, Observation, ObservationSource } from "@/types/observation";
+import type { Attachment, Person, PersonTraining } from "@/types/personnel";
 
 type Obj = Record<string, unknown>;
 
@@ -80,6 +82,7 @@ export function sanitizeObservation(raw: unknown): Observation | null {
     concernedCompany: str(o.concernedCompany),
     priority: includes(PRIORITIES, o.priority) ? o.priority : "Modérée",
     responsible: str(o.responsible),
+    ...(typeof o.responsibleId === "string" && o.responsibleId ? { responsibleId: o.responsibleId } : {}),
     dueDate: dateOrNull(o.dueDate),
     closedAt: dateOrNull(o.closedAt),
     correction:
@@ -172,10 +175,60 @@ export function sanitizeInspection(raw: unknown): Inspection | null {
     },
     inspectionDate: raw.inspectionDate,
     responsible: str(raw.responsible),
+    ...(typeof raw.responsibleId === "string" && raw.responsibleId ? { responsibleId: raw.responsibleId } : {}),
     correctionDeadline: dateOrNull(raw.correctionDeadline),
     checklistTemplateId: str(raw.checklistTemplateId),
     checklistTemplateName: str(raw.checklistTemplateName),
     results: raw.results.map(sanitizeResult).filter((r): r is InspectionResult => r !== null),
+    createdAt: str(raw.createdAt),
+  };
+}
+
+// ---------------------------------------------------------------- Personnel (v1.2.0)
+
+export function sanitizePerson(raw: unknown): Person | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id) return null;
+  if (!includes(SITES, raw.siteId)) return null;
+  return {
+    id: raw.id,
+    firstName: str(raw.firstName),
+    lastName: str(raw.lastName),
+    cin: str(raw.cin),
+    jobTitle: str(raw.jobTitle),
+    company: str(raw.company),
+    siteId: raw.siteId,
+    createdAt: str(raw.createdAt),
+    updatedAt: str(raw.updatedAt),
+    deletedAt: strOrNull(raw.deletedAt),
+  };
+}
+
+export function sanitizeTraining(raw: unknown): PersonTraining | null {
+  if (!isObj(raw) || typeof raw.personId !== "string" || typeof raw.categoryId !== "string") return null;
+  const state = includes(TRAINING_STATES, raw.state) ? raw.state : "a_renseigner";
+  return {
+    id: str(raw.id) || `tr-${raw.personId}-${raw.categoryId}`,
+    personId: raw.personId,
+    categoryId: raw.categoryId,
+    state,
+    // Une échéance n'a de sens que pour « Formation avec échéance ».
+    expirationDate: state === "avec_echeance" ? dateOrNull(raw.expirationDate) : null,
+    attachmentIds: Array.isArray(raw.attachmentIds)
+      ? [...new Set(raw.attachmentIds.filter((id): id is string => typeof id === "string" && id.length > 0))]
+      : [],
+    notes: str(raw.notes),
+    updatedAt: str(raw.updatedAt),
+  };
+}
+
+export function sanitizeAttachment(raw: unknown): Attachment | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id) return null;
+  const size = Number(raw.size);
+  return {
+    id: raw.id,
+    fileName: str(raw.fileName) || "Justificatif",
+    mimeType: str(raw.mimeType),
+    size: Number.isFinite(size) && size >= 0 ? size : 0,
     createdAt: str(raw.createdAt),
   };
 }

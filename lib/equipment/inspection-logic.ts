@@ -27,6 +27,8 @@ export interface InspectionInput {
   submissionKey: string;
   inspectionDate: string;
   responsible: string;
+  /** Personne du module Personnel désignée responsable (facultatif). */
+  responsibleId?: string | null;
   correctionDeadline: string | null;
   answers: CheckpointAnswer[];
 }
@@ -106,6 +108,7 @@ export function buildInspectionRecord(params: {
         date: input.inspectionDate,
         priority: answer.priority,
         responsible: input.responsible,
+        ...(input.responsible && input.responsibleId ? { responsibleId: input.responsibleId } : {}),
         dueDate: input.correctionDeadline,
         closedAt: null,
         correction: null,
@@ -144,6 +147,7 @@ export function buildInspectionRecord(params: {
     equipment: snapshotEquipment(equipment),
     inspectionDate: input.inspectionDate,
     responsible: input.responsible,
+    ...(input.responsible && input.responsibleId ? { responsibleId: input.responsibleId } : {}),
     correctionDeadline: input.correctionDeadline,
     checklistTemplateId: template.id,
     checklistTemplateName: template.name,

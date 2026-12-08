@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { slug: "indicateurs", label: "Indicateurs clés HSE", icon: LayoutDashboard, implemented: false, description: "Tableaux de bord TF, TG, taux de clôture et tendances par chantier." },
   { slug: "observations", label: "Observations", icon: ClipboardList, implemented: true, description: "Remontées terrain, anomalies et bonnes pratiques." },
   { slug: "equipements", label: "Équipements et inspections", icon: HardHat, implemented: true, description: "Registre des équipements, vérifications périodiques et inspections." },
-  { slug: "personnel", label: "Personnel et formations", icon: Users, implemented: false, description: "Habilitations, accueils sécurité et plan de formation." },
+  { slug: "personnel", label: "Personnel et formations", icon: Users, implemented: true, description: "Habilitations, formations, échéances et justificatifs du personnel." },
   { slug: "bilan-mensuel", label: "Bilan mensuel", icon: CalendarRange, implemented: false, description: "Synthèse mensuelle des indicateurs et des actions HSE." },
   { slug: "rapports", label: "Rapports", icon: FileText, implemented: false, description: "Génération et diffusion des rapports HSE." },
   { slug: "chantiers", label: "Chantiers & équipes", icon: Building2, implemented: false, description: "Organisation des chantiers, zones et équipes." },

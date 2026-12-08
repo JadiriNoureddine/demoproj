@@ -53,6 +53,7 @@ function buildObservation(
     concernedCompany: v.concernedCompany.trim(),
     priority: v.priority,
     responsible: v.responsible,
+    ...(v.responsible && v.responsibleId ? { responsibleId: v.responsibleId } : {}),
     dueDate: v.dueDate || null,
     closedAt: closed ? v.closedAt || null : null,
     correction: previous?.correction ?? null,
@@ -95,6 +96,8 @@ export async function updateFromForm(previous: Observation, v: ObservationFormVa
 
 export interface CorrectionInput {
   responsible: string;
+  /** Personne du module Personnel, `null` pour un responsable saisi autrement. */
+  responsibleId?: string | null;
   priority: AnomalyObservation["priority"];
   status: AnomalyObservation["status"];
   description: string;
@@ -106,9 +109,12 @@ export interface CorrectionInput {
 export async function saveCorrection(previous: AnomalyObservation, input: CorrectionInput): Promise<AnomalyObservation> {
   const { ref, created } = await persistImage(input.photo);
   const closed = input.status === "Clôturée";
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- remplacé ci-dessous
+  const { responsibleId: _previousId, ...rest } = previous;
   const observation: AnomalyObservation = {
-    ...previous,
+    ...rest,
     responsible: input.responsible,
+    ...(input.responsible && input.responsibleId ? { responsibleId: input.responsibleId } : {}),
     priority: input.priority,
     status: input.status,
     closedAt: closed ? input.closedAt || null : null,
