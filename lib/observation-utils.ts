@@ -21,7 +21,8 @@ export function normalizeText(value: string): string {
   return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 }
 
-export function filterObservations(list: Observation[], filters: ObservationFilters): Observation[] {
+/** `siteName` : nom actuel d'un chantier, pour la recherche textuelle (identifiant par défaut). */
+export function filterObservations(list: Observation[], filters: ObservationFilters, siteName: (id: string) => string = (id) => id): Observation[] {
   const query = normalizeText(filters.search);
   return list
     .filter((o) => {
@@ -31,7 +32,7 @@ export function filterObservations(list: Observation[], filters: ObservationFilt
       if (filters.type && o.type !== filters.type) return false;
       if (filters.status && (!isAnomaly(o) || o.status !== filters.status)) return false;
       if (query) {
-        const haystack = normalizeText(`${o.description} ${o.id} ${o.site} ${o.zone}`);
+        const haystack = normalizeText(`${o.description} ${o.id} ${siteName(o.site)} ${o.zone}`);
         if (!haystack.includes(query)) return false;
       }
       return true;
@@ -72,7 +73,7 @@ function csvCell(value: string): string {
 }
 
 /** CSV séparé par des points-virgules (format attendu par Excel en français). */
-export function observationsToCsv(list: Observation[]): string {
+export function observationsToCsv(list: Observation[], siteName: (id: string) => string = (id) => id): string {
   const rows = list.map((o) => {
     const a = isAnomaly(o) ? o : null;
     return [
@@ -80,7 +81,7 @@ export function observationsToCsv(list: Observation[]): string {
       OBSERVATION_TYPE_LABELS[o.type],
       o.domain,
       formatDate(o.date, ""),
-      o.site,
+      siteName(o.site),
       o.zone,
       o.category,
       o.description,

@@ -20,6 +20,8 @@ import { Button } from "@/components/ui/button";
 import { useInspectionOccurrences, useMonthlyReports } from "@/hooks/use-dashboard-data";
 import { useEquipment, useEquipmentDocuments, useInspections } from "@/hooks/use-equipment-data";
 import { useObservations } from "@/hooks/use-observations";
+import { useSiteName, useSites } from "@/hooks/use-sites";
+import { isSelectable } from "@/lib/sites/site-logic";
 import { useToday } from "@/hooks/use-today";
 import { formatDate } from "@/lib/dates";
 import { documentSummary } from "@/lib/dashboard/documents";
@@ -35,8 +37,8 @@ import { completionKpi, conformityKpi, inspectionMonthlySeries } from "@/lib/das
 import { aggregateMonth, aggregateYear, defaultPeriod, monthLongLabel, parsePeriod, periodOptions, yearOptions } from "@/lib/dashboard/monthly";
 import { domainSummary, inspectionAnomalies } from "@/lib/dashboard/observations";
 
-function rangeLabel(f: Filters): string {
-  const site = f.site || "Tous les chantiers";
+function rangeLabel(f: Filters, siteName: (id: string) => string): string {
+  const site = f.site ? siteName(f.site) : "Tous les chantiers";
   if (f.from && f.to) return `${site} · du ${formatDate(f.from)} au ${formatDate(f.to)}`;
   if (f.from) return `${site} · à partir du ${formatDate(f.from)}`;
   if (f.to) return `${site} · jusqu'au ${formatDate(f.to)}`;
@@ -59,8 +61,12 @@ export function HseDashboard() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const applied = effectiveFilters(filters);
-  const sites = useMemo(() => selectedSites(applied.site), [applied.site]);
-  const loaded = ready && !!today && equipment.ready && reports.ready;
+  const siteDirectory = useSites();
+  const siteName = useSiteName();
+  const activeSiteIds = useMemo(() => siteDirectory.items.filter(isSelectable).map((s) => s.id), [siteDirectory.items]);
+  const sites = useMemo(() => selectedSites(applied.site, activeSiteIds), [applied.site, activeSiteIds]);
+  const monthOptions = useMemo(() => ({ includeReportingSites: !applied.site }), [applied.site]);
+  const loaded = ready && !!today && equipment.ready && reports.ready && siteDirectory.ready;
 
   const period = chosenPeriod ?? (today ? defaultPeriod(reports.items, sites, today) : "");
   const periods = useMemo(() => {
@@ -71,15 +77,15 @@ export function HseDashboard() {
   const parsed = parsePeriod(period);
   const year = chosenYear ?? parsed?.year ?? Number(today.slice(0, 4));
 
-  const monthAgg = useMemo(() => (parsed ? aggregateMonth(reports.items, sites, parsed.year, parsed.month) : null), [reports.items, sites, parsed?.year, parsed?.month]); // eslint-disable-line react-hooks/exhaustive-deps
-  const yearAgg = useMemo(() => aggregateYear(reports.items, sites, year), [reports.items, sites, year]);
+  const monthAgg = useMemo(() => (parsed ? aggregateMonth(reports.items, sites, parsed.year, parsed.month, monthOptions) : null), [reports.items, sites, parsed?.year, parsed?.month, monthOptions]); // eslint-disable-line react-hooks/exhaustive-deps
+  const yearAgg = useMemo(() => aggregateYear(reports.items, sites, year, monthOptions), [reports.items, sites, year, monthOptions]);
   const filteredObs = useMemo(() => filterDashboardObservations(observations, applied), [observations, applied.site, applied.from, applied.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const filteredIns = useMemo(() => filterDashboardInspections(inspections.items, applied), [inspections.items, applied.site, applied.from, applied.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const completion = useMemo(() => completionKpi(occurrences.items, applied, today), [occurrences.items, applied.site, applied.from, applied.to, today]); // eslint-disable-line react-hooks/exhaustive-deps
   const conformity = useMemo(() => conformityKpi(filteredIns), [filteredIns]);
   const inspectionSeries = useMemo(
-    () => (today ? inspectionMonthlySeries(occurrences.items, inspections.items, sites, year, today) : []),
-    [occurrences.items, inspections.items, sites, year, today],
+    () => (today ? inspectionMonthlySeries(occurrences.items, inspections.items, applied.site ? [applied.site] : null, year, today) : []),
+    [occurrences.items, inspections.items, applied.site, year, today],
   );
   const docs = useMemo(() => documentSummary(equipment.items, documents.items, applied.site, today), [equipment.items, documents.items, applied.site, today]);
   const domains = useMemo(() => domainSummary(filteredObs), [filteredObs]);
@@ -166,7 +172,7 @@ export function HseDashboard() {
 
           <DashboardChartTabs year={year} months={yearAgg} inspections={inspectionSeries} />
 
-          <InspectionKpiCards completion={completion} conformity={conformity} rangeLabel={rangeLabel(applied)} />
+          <InspectionKpiCards completion={completion} conformity={conformity} rangeLabel={rangeLabel(applied, siteName)} />
 
           <EquipmentDocumentSummary summary={docs} today={today} />
 

@@ -6,11 +6,8 @@
 
 export const DOMAINS = ["Sécurité (SOR)", "Santé", "Environnement"] as const;
 
-export const SITES = [
-  "Parc Éolien de Boujmil",
-  "Chantier Nord – Démo",
-  "Chantier Sud – Démo",
-] as const;
+// Les chantiers ne sont plus une liste figée : voir l'annuaire des chantiers (data/sites.ts,
+// module « Chantiers & équipes », v1.4.0).
 
 export const CATEGORIES = [
   "Nettoyage / stockage",
@@ -60,4 +57,4 @@ export const IMAGE_ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as
 export const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
 
 /** Version affichée de l'application (doit correspondre à package.json). */
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.4.0";

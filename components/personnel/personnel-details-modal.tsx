@@ -1,5 +1,6 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
 import { ListChecks, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -51,7 +52,7 @@ export function PersonnelDetailsModal({
                 ["CIN", person.cin],
                 ["Fonction", person.jobTitle],
                 ["Entreprise", person.company],
-                ["Chantier", person.siteId],
+                ["Chantier", siteNameOf(person.siteId)],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-xs text-ink-muted">{label}</dt>

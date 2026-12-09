@@ -14,21 +14,35 @@
  *   une première installation ; sinon seule l'échéance courante de chaque matériel actif est
  *   enregistrée, sans reconstituer d'historique) et bilans mensuels de démonstration.
  *
+ * - v1.4.0 : annuaire central des chantiers (3 chantiers prédéfinis aux identifiants stables ;
+ *   les anciens noms restent des alias et ne sont pas réécrits). Une référence de chantier
+ *   inconnue trouvée dans les données est conservée sous forme de chantier « inactif » à compléter.
+ *   Collaborateurs et destinataires de démonstration ajoutés une fois, si leurs clés sont absentes.
+ *
  * Rien n'est jamais effacé : une donnée illisible est laissée intacte.
  */
 import { buildEquipmentSeed } from "@/data/equipment-seed";
 import { buildMonthlyReportSeed } from "@/data/monthly-report-seed";
 import { buildPersonnelSeed } from "@/data/personnel-seed";
+import { buildPredefinedSites, buildSiteMemberSeed, buildSiteRecipientSeed } from "@/data/site-seed";
 import { migrationOccurrences } from "@/lib/equipment/occurrences";
 import { buildSeedObservations } from "@/data/seed";
 import { todayIso } from "@/lib/dates";
 import { STORAGE_KEYS } from "@/lib/storage/keys";
 import { kvCommit, kvGet } from "@/lib/storage/kv";
-import { sanitizeEquipment, sanitizeObservation } from "@/lib/storage/sanitize";
+import {
+  sanitizeEquipment,
+  sanitizeInspection,
+  sanitizeMonthlyReport,
+  sanitizeObservation,
+  sanitizeOccurrence,
+  sanitizePerson,
+} from "@/lib/storage/sanitize";
+import type { ConstructionSite } from "@/types/site";
 import type { Equipment, InspectionOccurrence } from "@/types/equipment";
 import type { Observation } from "@/types/observation";
 
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 interface Meta {
   schemaVersion: number;
@@ -36,6 +50,7 @@ interface Meta {
   personnelSeeded: boolean;
   scheduleInitialized: boolean;
   monthlyReportsSeeded: boolean;
+  sitesInitialized: boolean;
 }
 
 function readMeta(): Meta {
@@ -50,12 +65,13 @@ function readMeta(): Meta {
         personnelSeeded: m.personnelSeeded === true,
         scheduleInitialized: m.scheduleInitialized === true,
         monthlyReportsSeeded: m.monthlyReportsSeeded === true,
+        sitesInitialized: m.sitesInitialized === true,
       };
     }
   } catch {
     // Méta illisible : considérée comme absente.
   }
-  return { schemaVersion: 1, equipmentSeeded: false, personnelSeeded: false, scheduleInitialized: false, monthlyReportsSeeded: false };
+  return { schemaVersion: 1, equipmentSeeded: false, personnelSeeded: false, scheduleInitialized: false, monthlyReportsSeeded: false, sitesInitialized: false };
 }
 
 /** Liste lisible, `null` si le contenu est corrompu (il ne sera alors pas réécrit). */
@@ -86,6 +102,63 @@ function readEquipmentForMigration(today: string): InspectionOccurrence[] | null
   } catch {
     return null;
   }
+}
+
+/** Liste relue d'une clé (entrées invalides ignorées) ; vide si absente ou illisible. */
+function readList<T>(key: string, sanitize: (v: unknown) => T | null): T[] {
+  try {
+    const raw = kvGet(key);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(sanitize).filter((v): v is T => v !== null) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Références de chantier présentes dans les données enregistrées (ou écrites par cette
+ * initialisation) ; les anciens noms sont déjà convertis en identifiants par les validations.
+ */
+function siteReferences(pending: ReadonlyMap<string, string>): Set<string> {
+  const listOf = <T,>(key: string, sanitize: (v: unknown) => T | null): T[] => {
+    const value = pending.get(key);
+    if (value === undefined) return readList(key, sanitize);
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.map(sanitize).filter((v): v is T => v !== null) : [];
+    } catch {
+      return [];
+    }
+  };
+  const refs = new Set<string>();
+  listOf(STORAGE_KEYS.observations, sanitizeObservation).forEach((o) => refs.add(o.site));
+  listOf(STORAGE_KEYS.equipment, sanitizeEquipment).forEach((e) => refs.add(e.site));
+  listOf(STORAGE_KEYS.inspections, sanitizeInspection).forEach((i) => refs.add(i.equipment.site));
+  listOf(STORAGE_KEYS.personnel, sanitizePerson).forEach((p) => refs.add(p.siteId));
+  listOf(STORAGE_KEYS.monthlyReports, sanitizeMonthlyReport).forEach((r) => refs.add(r.siteId));
+  listOf(STORAGE_KEYS.inspectionSchedule, sanitizeOccurrence).forEach((o) => refs.add(o.site));
+  return refs;
+}
+
+/** Annuaire initial : chantiers prédéfinis + références inconnues conservées (inactives, à compléter). */
+export function initialSiteDirectory(refs: Iterable<string>, now: string): ConstructionSite[] {
+  const sites = buildPredefinedSites(now);
+  const known = new Set(sites.map((s) => s.id));
+  for (const ref of refs) {
+    if (known.has(ref)) continue;
+    known.add(ref);
+    sites.push({
+      id: ref,
+      name: ref,
+      location: "",
+      description: "Chantier repris d'une référence existante : informations à compléter.",
+      status: "inactif",
+      createdAt: now,
+      updatedAt: now,
+      archivedAt: null,
+    });
+  }
+  return sites;
 }
 
 let done = false;
@@ -148,6 +221,25 @@ export function runBootstrap(today: string = todayIso()) {
       entries.push([STORAGE_KEYS.monthlyReports, JSON.stringify(buildMonthlyReportSeed(today))]);
     }
     meta.monthlyReportsSeeded = true;
+  }
+  if (!meta.sitesInitialized) {
+    const now = `${today}T00:00:00.000Z`; // avant toute création de l'utilisateur ce jour-là
+    if (observationsChanged && observations) entries.push([STORAGE_KEYS.observations, JSON.stringify(observations)]);
+    observationsChanged = false;
+    const pending = new Map(entries);
+    if (kvGet(STORAGE_KEYS.sites) === null) {
+      entries.push([STORAGE_KEYS.sites, JSON.stringify(initialSiteDirectory(siteReferences(pending), now))]);
+    }
+    if (kvGet(STORAGE_KEYS.siteMembers) === null) {
+      const raw = pending.get(STORAGE_KEYS.personnel);
+      const people = raw ? (JSON.parse(raw) as unknown[]).map(sanitizePerson) : readList(STORAGE_KEYS.personnel, sanitizePerson);
+      const available = new Set(people.filter((p) => p && !p.deletedAt).map((p) => p!.id));
+      entries.push([STORAGE_KEYS.siteMembers, JSON.stringify(buildSiteMemberSeed(now, available))]);
+    }
+    if (kvGet(STORAGE_KEYS.siteRecipients) === null) {
+      entries.push([STORAGE_KEYS.siteRecipients, JSON.stringify(buildSiteRecipientSeed(now))]);
+    }
+    meta.sitesInitialized = true;
   }
   meta.schemaVersion = Math.max(meta.schemaVersion, CURRENT_SCHEMA_VERSION);
 

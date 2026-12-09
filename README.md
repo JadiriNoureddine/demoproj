@@ -1,16 +1,65 @@
 # GMC HSE – Observations, équipements, personnel et formations (démonstration)
 
-Version **1.3.0** — voir le [CHANGELOG](CHANGELOG.md).
+Version **1.4.0** — voir le [CHANGELOG](CHANGELOG.md).
 
 Application web de démonstration pour **GMC (La Générale des Mines et Carrières)** : gestion des
 observations HSE (Santé, Sécurité, Environnement) sur chantier. Elle sert à présenter le produit :
 ce n'est pas un système de production. Les données sont **fictives** et restent dans le navigateur.
 
-Quatre modules sont implémentés : **Indicateurs clés HSE** (v1.3.0, page d'accueil), **Observations**
-(v1.0.0), **Équipements et inspections** (v1.1.0) et **Personnel et formations** (v1.2.0).
+Cinq modules sont implémentés : **Indicateurs clés HSE** (v1.3.0, page d'accueil), **Observations**
+(v1.0.0), **Équipements et inspections** (v1.1.0), **Personnel et formations** (v1.2.0) et
+**Chantiers & équipes** (v1.4.0), avec une page d'accès terrain ouverte par QR code.
 Les autres entrées du menu affichent « Module à venir ».
 
 ## Fonctionnalités
+
+### Chantiers & équipes (v1.4.0)
+
+Page `/chantiers` : « Les bons responsables, sur le bon chantier. » Une carte par chantier (deux colonnes
+sur ordinateur, une sur mobile) avec le statut, la localisation, et des compteurs **calculés** à partir des
+données enregistrées (observations, collaborateurs affectés, destinataires, personnel rattaché) : aucun
+total n'est écrit en dur ni stocké.
+
+- **Annuaire central des chantiers** (`ConstructionSite`) partagé par tous les modules : observations,
+  matériels, inspections, personnel, bilans mensuels, échéances, filtres et tableau de bord. Chaque
+  enregistrement référence un **identifiant stable** (`site-001`…) : renommer un chantier ne casse aucun lien.
+- **Créer un chantier** : nom et localisation obligatoires, description, statut Actif / Inactif. La saisie
+  est nettoyée et deux chantiers non archivés ne peuvent pas porter le même nom (casse, accents et espaces
+  ignorés).
+- **Gérer — [Nom]** en trois onglets :
+  - *Informations* : modification du chantier. Un chantier **inactif** n'accepte plus de nouvelle
+    affectation ni de nouvelle observation (les enregistrements existants restent modifiables).
+  - *Collaborateurs* : affectation de personnes du module Personnel avec un rôle (Responsable HSE, Chef de
+    chantier, Responsable maintenance, Agent terrain, Collaborateur). Pas de doublon, rôle modifiable,
+    retrait confirmé qui ne supprime jamais la personne. Le nombre de collaborateurs est distinct du
+    personnel rattaché au chantier.
+  - *Destinataires* : adresses e-mail validées, sans doublon par chantier (casse ignorée). Les adresses de
+    démonstration utilisent `example.com`. **Aucun e-mail n'est envoyé.**
+- **QR chantier** : affiche « HSE · Observer pour agir » imprimable, QR code généré localement (bibliothèque
+  `qrcode`, aucune API externe) contenant `origine courante + /acces-terrain?site=<identifiant>`. Le lien ne
+  contient que l'identifiant du chantier (aucune donnée personnelle) et le domaine n'est pas écrit en dur.
+  Actions : copier le lien (repli si le presse-papiers est refusé), partager (si le navigateur le permet),
+  télécharger le PNG, imprimer l'affiche.
+- **Supprimer** : si le chantier est lié à des données (observations, matériels, inspections, personnel,
+  collaborateurs, destinataires, bilans mensuels, échéances), il est **archivé** au lieu d'être supprimé ;
+  sinon il est supprimé après confirmation. Aucune suppression en cascade. Les chantiers archivés
+  disparaissent des listes de nouveaux enregistrements mais restent dans les filtres et l'historique
+  (libellé « archivé ») ; la section « Chantiers archivés » permet de les restaurer avec le même
+  identifiant, en proposant un autre nom en cas de conflit.
+
+#### Accès terrain (`/acces-terrain?site=…`)
+
+Page ouverte par le QR code : elle vérifie que le chantier existe, n'est pas archivé et est actif, puis
+ouvre le formulaire « Nouvelle observation » existant avec le chantier présélectionné et verrouillé. Des
+messages en français couvrent les cas « lien sans chantier », « chantier introuvable », « archivé » et
+« inactif » ; un identifiant inconnu n'est jamais créé automatiquement.
+
+**Limites (démonstration)** : le QR code n'est **pas** un contrôle d'accès (aucune authentification). Les
+données restent dans le navigateur de l'appareil qui scanne : une observation saisie sur un téléphone
+n'apparaît pas sur l'ordinateur du responsable, il n'y a **aucune synchronisation entre appareils**. Les
+identifiants des chantiers prédéfinis étant identiques partout, le QR d'un chantier prédéfini ouvre le bon
+chantier sur n'importe quel appareil ; un chantier créé dans un navigateur est inconnu des autres
+(message « chantier introuvable »).
 
 ### Indicateurs clés HSE (v1.3.0)
 
@@ -178,6 +227,8 @@ app/
   observations/page.tsx      Module Observations
   equipements/page.tsx       Module Équipements et inspections
   personnel/page.tsx         Module Personnel et formations
+  chantiers/page.tsx         Module Chantiers & équipes
+  acces-terrain/page.tsx     Page d'accès terrain ouverte par le QR code
   [module]/page.tsx          Modules « à venir » (générés statiquement)
 components/
   layout/                    Barre latérale, menu mobile, en-tête, logo provisoire
@@ -189,12 +240,17 @@ components/
   personnel/                 PersonnelPage, PersonnelFilters, PersonnelMatrix, PersonnelForm,
                              PersonnelDetailsModal, TrainingStatusCard, TrainingDetailsModal,
                              PersonnelRecycleBin, AttachmentManager, ResponsibleSelect (partagé)
+  sites/                     SitesPage, SiteCard, CreateSiteDialog, SiteManagementModal (onglets),
+                             SiteQrCodeModal, SiteQrPoster, ArchivedSitesSection, SiteSelect, SiteName
+  field/                     FieldObservationPage (accès terrain)
   ui/                        Composants de base (Button, Input, Dialog, ConfirmDialog, Badge…)
 data/
   config.ts                  Listes partagées (domaines, chantiers, catégories, statuts, responsables…)
   equipment-config.ts        Types de matériels, types et états de documents, résultats d'inspection
   checklists.ts              Modèles de checklists (séparés de l'interface)
   navigation.ts              Entrées du menu
+  sites.ts                   Chantiers prédéfinis (identifiants stables) et alias des anciens noms
+  site-seed.ts               Collaborateurs et destinataires de démonstration
   seed.ts                    Les 15 observations fictives de départ
   equipment-seed.ts          Matériels, documents et inspection de démonstration
   training-categories.ts     Les 24 rubriques (identifiants stables, ordre d'affichage)
@@ -206,6 +262,8 @@ lib/
                              validation des données relues, initialisation et migrations
   stores.ts                  Collections : observations, matériels, documents, inspections,
                              personnel, rubriques, justificatifs
+  sites/                     Logique pure (validation, compteurs, dépendances, lien et résolution du QR),
+                             actions (création, archivage, restauration, affectations, destinataires), QR
   expiration.ts              Calcul partagé des échéances (documents et formations)
   personnel/                 Logique pure (normalisation, recherche, CIN, statuts) et actions
   equipment/                 Logique métier pure (statut des documents, planning, création des
@@ -219,6 +277,7 @@ lib/
   dates.ts, utils.ts
 types/observation.ts         Types du domaine (union discriminée anomalie / bonne pratique, champ `source` facultatif)
 types/personnel.ts           Person, TrainingCategory, PersonTraining, Attachment
+types/site.ts                ConstructionSite, SiteMember, SiteRecipient, rôles
 types/equipment.ts           Equipment, EquipmentDocument, Inspection, InspectionResult, ChecklistTemplate
 tests/                       Tests Vitest
 public/demo/                 Illustrations SVG et justificatif PDF fictif des données de démonstration
@@ -270,6 +329,14 @@ matériel est recalculé à partir des observations liées non clôturées.
   enregistrée : les inspections passées ne sont pas reliées a posteriori. Les données existantes ne sont
   pas modifiées et le champ `scheduledOccurrenceId` des inspections est facultatif. « Restaurer les données
   de démonstration » réinitialise les échéances avec les matériels, mais pas les bilans mensuels.
+- **Migration v1.4.0** (schéma 5) : clés `gmc-hse-demo:sites:v1` (annuaire),
+  `gmc-hse-demo:site-members:v1` (collaborateurs affectés) et `gmc-hse-demo:site-recipients:v1`
+  (destinataires). Une seule fois, et seulement si chaque clé est absente : les modifications de
+  l'utilisateur ne sont jamais écrasées, et « Restaurer les données de démonstration » ne touche pas à
+  l'annuaire. Les données existantes ne sont **pas réécrites** : les noms de chantier enregistrés par les
+  versions 1.0 à 1.3 (« Parc Éolien de Boujmil »…) sont des **alias permanents** convertis à la lecture en
+  identifiants stables. Une référence inconnue n'est jamais ignorée : elle devient un chantier inactif
+  « à compléter » portant cette référence comme identifiant.
 - Enregistrement d'une rubrique : les nouveaux fichiers sont d'abord copiés dans IndexedDB, puis le suivi
   et les métadonnées sont écrits en une seule opération. En cas d'échec, les fichiers copiés sont supprimés ;
   les fichiers retirés ne sont effacés qu'après un enregistrement réussi.
@@ -294,6 +361,8 @@ matériel est recalculé à partir des observations liées non clôturées.
 - Si LocalStorage est indisponible (certains modes de navigation privée), la démo fonctionne en mémoire et
   un bandeau indique que les modifications ne seront pas conservées. Les erreurs de quota et
   d'enregistrement sont signalées par une notification, et une photo déjà enregistrée est alors supprimée.
+- Le QR code chantier n'apporte ni authentification, ni contrôle d'accès, ni synchronisation : chaque
+  appareil qui le scanne enregistre ses observations dans son propre navigateur.
 - Aucune authentification : le profil « Administrateur » et le bouton de déconnexion sont visuels.
 
 Pour un usage réel, il faudrait une API, une base de données, un stockage d'objets pour les photos et une

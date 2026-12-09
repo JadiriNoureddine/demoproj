@@ -2,6 +2,7 @@
  * Opérations sur les matériels, documents et inspections.
  * Les écritures multi-collections passent par `commit` (tout ou rien).
  */
+import { assertSiteAssignable } from "@/lib/sites/site-store";
 import { findChecklistTemplate } from "@/data/checklists";
 import { deleteImage, saveFile } from "@/lib/image-db";
 import { deleteFilesIfUnused } from "@/lib/image-refs";
@@ -48,6 +49,7 @@ export function saveEquipment(input: EquipmentInput, previous?: Equipment): Equi
   const now = new Date().toISOString();
   const trimmed: EquipmentInput = {
     ...input,
+    site: assertSiteAssignable(input.site, previous?.site),
     name: input.name.trim(),
     reference: input.reference.trim(),
     manufacturer: input.manufacturer.trim(),

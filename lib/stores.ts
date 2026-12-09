@@ -14,6 +14,9 @@ import {
   sanitizeOccurrence,
   sanitizeObservation,
   sanitizePerson,
+  sanitizeSite,
+  sanitizeSiteMember,
+  sanitizeSiteRecipient,
   sanitizeTraining,
 } from "@/lib/storage/sanitize";
 
@@ -28,3 +31,6 @@ export const trainingsCollection = createCollection(STORAGE_KEYS.personnelTraini
 export const personnelAttachmentsCollection = createCollection(STORAGE_KEYS.personnelAttachments, sanitizeAttachment);
 export const occurrencesCollection = createCollection(STORAGE_KEYS.inspectionSchedule, sanitizeOccurrence);
 export const monthlyReportsCollection = createCollection(STORAGE_KEYS.monthlyReports, sanitizeMonthlyReport);
+export const sitesCollection = createCollection(STORAGE_KEYS.sites, sanitizeSite);
+export const siteMembersCollection = createCollection(STORAGE_KEYS.siteMembers, sanitizeSiteMember);
+export const siteRecipientsCollection = createCollection(STORAGE_KEYS.siteRecipients, sanitizeSiteRecipient);

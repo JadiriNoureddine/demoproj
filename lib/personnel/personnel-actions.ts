@@ -3,6 +3,7 @@
  * les justificatifs sont d'abord copiés dans IndexedDB, puis référencés, et supprimés
  * si l'enregistrement échoue : aucune donnée incohérente n'est laissée.
  */
+import { assertSiteAssignable } from "@/lib/sites/site-store";
 import { TRAINING_CATEGORIES, findTrainingCategory } from "@/data/training-categories";
 import { deleteImage, saveFile, validateAttachmentFile } from "@/lib/image-db";
 import { deleteFilesIfUnused } from "@/lib/image-refs";
@@ -85,6 +86,7 @@ function withAllCategories(personId: string, trainings: PersonTraining[], now: s
  */
 export function savePerson(input: PersonInput, previous?: Person, options: { restore?: boolean } = {}): Person {
   const people = personnelCollection.items();
+  input = { ...input, siteId: assertSiteAssignable(input.siteId, previous?.siteId) };
   const errors = validatePersonInput(input, people, previous?.id);
   const first = Object.values(errors)[0];
   if (first) throw new PersonnelError(first);

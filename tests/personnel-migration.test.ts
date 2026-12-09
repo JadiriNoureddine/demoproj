@@ -114,7 +114,7 @@ describe("affectations historiques", () => {
   });
 
   it("renommer ou supprimer une personne ne modifie pas les inspections et observations enregistrées", async () => {
-    const person = personnelCollection.items().find((p) => p.siteId === "Parc Éolien de Boujmil")!;
+    const person = personnelCollection.items().find((p) => p.siteId === "site-001")!;
     const label = responsibleLabel(person);
     const template = findChecklistTemplate(EXCAVATOR_TEMPLATE_ID)!;
     const excavator = equipmentCollection.items().find((e) => e.id === SEED_EXCAVATOR_ID)!;

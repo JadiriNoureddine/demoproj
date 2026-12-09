@@ -1,4 +1,4 @@
-import { DEFAULT_REPORTER_COMPANY, SITES, UNASSIGNED } from "@/data/config";
+import { DEFAULT_REPORTER_COMPANY, UNASSIGNED } from "@/data/config";
 import type {
   Category,
   ImageValue,
@@ -38,7 +38,7 @@ export function emptyFormValues(today: string): ObservationFormValues {
   return {
     type: "anomalie",
     domain: "Sécurité (SOR)",
-    site: SITES[0],
+    site: "",
     zone: "",
     category: "",
     description: "",
@@ -87,6 +87,7 @@ export function valuesFromObservation(o: Observation, today: string): Observatio
 /** Contrôle des champs obligatoires et de la cohérence des dates. */
 export function validateObservationForm(v: ObservationFormValues, photo: ImageValue, today: string): FormErrors {
   const e: FormErrors = {};
+  if (!v.site) e.site = "Sélectionnez un chantier actif.";
   if (!v.zone.trim()) e.zone = "Indiquez la zone ou l'emplacement du constat.";
   if (photo.kind === "none") e.photo = "Ajoutez une photo du constat.";
   if (!v.category) e.category = "Sélectionnez une catégorie.";

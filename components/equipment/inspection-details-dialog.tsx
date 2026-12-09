@@ -1,5 +1,6 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, Printer } from "lucide-react";
@@ -54,7 +55,7 @@ function infoRows(i: Inspection) {
     ["Type", i.equipment.type],
     ["Fabricant / N° châssis", [i.equipment.manufacturer, i.equipment.chassisNumber].filter(Boolean).join(" · ") || "—"],
     ["Société", i.equipment.company],
-    ["Chantier", i.equipment.site],
+    ["Chantier", siteNameOf(i.equipment.site)],
     ["Date d'inspection", formatDate(i.inspectionDate)],
     ["Responsable des non-conformités", i.responsible || "—"],
     ["Échéance de correction", formatDate(i.correctionDeadline)],

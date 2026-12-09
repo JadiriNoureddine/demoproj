@@ -1,5 +1,6 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -47,7 +48,7 @@ export function ObservationDetailsDialog({
         <DialogContent
           size="xl"
           title={`Observation ${observation.id}`}
-          description={`${observation.site} · ${observation.zone}`}
+          description={`${siteNameOf(observation.site)} · ${observation.zone}`}
         >
           <DetailsBody observation={observation} onClose={() => onOpenChange(false)} />
         </DialogContent>

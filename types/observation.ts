@@ -3,13 +3,14 @@ import type {
   DOMAINS,
   OBSERVATION_TYPES,
   PRIORITIES,
-  SITES,
   SITUATIONS,
   STATUSES,
 } from "@/data/config";
+import type { SiteId } from "@/types/site";
 
 export type Domain = (typeof DOMAINS)[number];
-export type Site = (typeof SITES)[number];
+/** Référence de chantier : identifiant stable de l'annuaire des chantiers (v1.4.0). */
+export type Site = SiteId;
 export type Category = (typeof CATEGORIES)[number];
 export type Situation = (typeof SITUATIONS)[number];
 export type Priority = (typeof PRIORITIES)[number];

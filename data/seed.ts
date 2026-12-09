@@ -31,7 +31,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0015",
       domain: "Sécurité (SOR)",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       zone: "PE520 — plateforme éolienne",
       category: "Véhicules / Équipement mobile",
       description:
@@ -52,7 +52,7 @@ export function buildSeedObservations(): Observation[] {
     practice({
       id: "OBS-2026-0014",
       domain: "Sécurité (SOR)",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       zone: "Zone de levage — tranche 2",
       category: "Équipements de protection individuelle",
       description:
@@ -65,7 +65,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0013",
       domain: "Sécurité (SOR)",
-      site: "Chantier Nord – Démo",
+      site: "site-002",
       zone: "Bâtiment B — niveau R+2",
       category: "Travail en hauteur",
       description:
@@ -86,7 +86,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0012",
       domain: "Environnement",
-      site: "Chantier Sud – Démo",
+      site: "site-003",
       zone: "Aire de stockage des hydrocarbures",
       category: "Environnement",
       description:
@@ -112,7 +112,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0011",
       domain: "Sécurité (SOR)",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       zone: "Poste de livraison électrique",
       category: "Installations électriques",
       description:
@@ -133,7 +133,7 @@ export function buildSeedObservations(): Observation[] {
     practice({
       id: "OBS-2026-0010",
       domain: "Environnement",
-      site: "Chantier Nord – Démo",
+      site: "site-002",
       zone: "Base vie",
       category: "Nettoyage / stockage",
       description:
@@ -146,7 +146,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0009",
       domain: "Sécurité (SOR)",
-      site: "Chantier Sud – Démo",
+      site: "site-003",
       zone: "Piste d'accès principale",
       category: "Véhicules / Équipement mobile",
       description:
@@ -167,7 +167,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0008",
       domain: "Santé",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       zone: "Atelier de préparation",
       category: "Méthode de travail — analyse des risques",
       description:
@@ -193,7 +193,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0007",
       domain: "Sécurité (SOR)",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       zone: "Installation du chantier",
       category: "Autre",
       description: "Fosse septique sans cadenas de verrouillage, tampon d'accès facilement déplaçable.",
@@ -217,7 +217,7 @@ export function buildSeedObservations(): Observation[] {
     practice({
       id: "OBS-2026-0006",
       domain: "Sécurité (SOR)",
-      site: "Chantier Sud – Démo",
+      site: "site-003",
       zone: "Zone de terrassement",
       category: "Méthode de travail — analyse des risques",
       description:
@@ -230,7 +230,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0005",
       domain: "Sécurité (SOR)",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       zone: "Tranche 2",
       category: "Méthode de travail — analyse des risques",
       description:
@@ -256,7 +256,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0004",
       domain: "Sécurité (SOR)",
-      site: "Chantier Nord – Démo",
+      site: "site-002",
       zone: "Magasin matériel",
       category: "Nettoyage / stockage",
       description:
@@ -282,7 +282,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0003",
       domain: "Santé",
-      site: "Chantier Sud – Démo",
+      site: "site-003",
       zone: "Poste de soudure",
       category: "Équipements de protection individuelle",
       description:
@@ -308,7 +308,7 @@ export function buildSeedObservations(): Observation[] {
     practice({
       id: "OBS-2026-0002",
       domain: "Santé",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       zone: "Base vie",
       category: "Autre",
       description:
@@ -321,7 +321,7 @@ export function buildSeedObservations(): Observation[] {
     anomaly({
       id: "OBS-2026-0001",
       domain: "Environnement",
-      site: "Chantier Nord – Démo",
+      site: "site-002",
       zone: "Piste d'accès est",
       category: "Environnement",
       description:

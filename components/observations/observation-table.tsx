@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteName } from "@/components/sites/site-name";
 import { CalendarClock, ChevronRight, ClipboardCheck } from "lucide-react";
 import { ObservationStatus, TypeLabel } from "@/components/observations/status-badge";
 import { formatDate } from "@/lib/dates";
@@ -97,7 +98,7 @@ export function ObservationTable({
                   <Meta o={o} />
                 </td>
                 <td className="px-4 py-4 text-sm">
-                  <span className="block text-ink">{o.site}</span>
+                  <span className="block text-ink"><SiteName id={o.site} /></span>
                   <span className="mt-1 block text-xs text-ink-muted">{o.zone}</span>
                 </td>
                 <td className="px-4 py-4">
@@ -139,7 +140,7 @@ export function ObservationTable({
               <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line-soft pt-3 text-xs">
                 <div>
                   <p className="text-ink-muted">Chantier / zone</p>
-                  <p className="mt-0.5 font-medium text-ink">{o.site}</p>
+                  <p className="mt-0.5 font-medium text-ink"><SiteName id={o.site} /></p>
                   <p className="text-ink-muted">{o.zone}</p>
                 </div>
                 <div>

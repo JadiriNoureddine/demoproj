@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteName } from "@/components/sites/site-name";
 import { ArchiveRestore, Trash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate, localDateOf } from "@/lib/dates";
@@ -33,7 +34,7 @@ export function PersonnelRecycleBin({
               <div className="min-w-0">
                 <p className="font-bold">{fullName(p)}</p>
                 <p className="text-sm text-ink-muted">
-                  {p.jobTitle} · {p.company} · {p.siteId}
+                  {p.jobTitle} · {p.company} · <SiteName id={p.siteId} />
                 </p>
                 <p className="text-xs text-ink-faint">
                   Supprimée le {formatDate(localDateOf(p.deletedAt))} · CIN {p.cin} · 24 rubriques et{" "}

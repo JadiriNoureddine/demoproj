@@ -1,12 +1,11 @@
 "use client";
 
+import { SiteSelect } from "@/components/sites/site-select";
 import { RefreshCw, Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { TrainingLegend } from "@/components/personnel/training-status-card";
-import { SITES } from "@/data/config";
 import type { Site } from "@/types/observation";
 
 /** Carte de recherche : chantier, recherche, actualisation, ajout, consigne et légende. */
@@ -29,12 +28,7 @@ export function PersonnelFilters({
     <section className="mt-7 rounded-[15px] border border-[#e8ecee] bg-white p-5 shadow-card sm:p-6" aria-label="Recherche du personnel">
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
         <Field label="Chantier" htmlFor="per-site" className="md:w-[255px]">
-          <NativeSelect id="per-site" value={site} onChange={(e) => onSiteChange(e.target.value as Site | "")}>
-            <option value="">Tous les chantiers</option>
-            {SITES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </NativeSelect>
+          <SiteSelect id="per-site" mode="filter" value={site} onChange={onSiteChange} />
         </Field>
         <Field label="Rechercher" htmlFor="per-search" className="md:w-[320px]">
           <div className="relative">

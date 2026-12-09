@@ -4,6 +4,40 @@ Toutes les évolutions notables de la démonstration GMC HSE sont consignées ic
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.4.0] — 2026-12-09
+
+### Ajouté
+
+- **Module « Chantiers & équipes »** (`/chantiers`), activé dans la barre latérale : cartes par chantier
+  (statut, localisation, observations, collaborateurs, destinataires et personnel rattaché, tous calculés),
+  création, gestion en trois onglets (Informations, Collaborateurs, Destinataires), QR chantier,
+  suppression ou archivage, section « Chantiers archivés » avec restauration.
+- **Annuaire central des chantiers** (`ConstructionSite`, `SiteMember`, `SiteRecipient`) à identifiants
+  stables, partagé par tous les modules ; les chantiers inactifs ou archivés sont refusés pour les nouveaux
+  enregistrements et conservés dans les filtres et l'historique.
+- **QR code chantier** généré localement (`qrcode`) : affiche imprimable, lien basé sur l'origine courante
+  et le seul identifiant du chantier, copie avec repli, partage facultatif, téléchargement PNG.
+- **Accès terrain** (`/acces-terrain?site=…`) : ouvre le formulaire « Nouvelle observation » avec le
+  chantier verrouillé ; erreurs en français (lien sans chantier, inconnu, archivé, inactif) et avertissement
+  sur l'absence de synchronisation entre appareils.
+- Destinataires enregistrés pour de futures notifications (aucun envoi réel, adresses `example.com`).
+- Tests : gestion des chantiers, références partagées et alias, compteurs, archivage / suppression /
+  restauration, collaborateurs, destinataires, rattachement, résolution du lien terrain, lien et lecture
+  réelle du QR code (décodage du PNG), migration v1.3.0 → v1.4.0.
+
+### Modifié
+
+- Les sélecteurs de chantier de tous les modules lisent l'annuaire ; le tableau de bord ne compte que les
+  chantiers actifs (plus ceux ayant un bilan sur le mois) lorsqu'aucun chantier n'est filtré.
+- La liste figée `SITES` de `data/config.ts` est remplacée par l'annuaire.
+
+### Migration
+
+- Schéma 5 : trois nouvelles clés LocalStorage écrites une seule fois si absentes. Les données existantes
+  (observations, matériels, inspections, personnel, bilans, IndexedDB) ne sont pas réécrites : les anciens
+  noms de chantier restent des alias des identifiants stables ; une référence inconnue devient un chantier
+  inactif à compléter.
+
 ## [1.3.0] — 2026-12-09
 
 ### Ajouté

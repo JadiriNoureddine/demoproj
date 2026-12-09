@@ -10,6 +10,7 @@ import { ObservationFilters } from "@/components/observations/observation-filter
 import { ObservationFormDialog } from "@/components/observations/observation-form-dialog";
 import { ObservationTable } from "@/components/observations/observation-table";
 import { useObservations } from "@/hooks/use-observations";
+import { useSiteName } from "@/hooks/use-sites";
 import { useToday } from "@/hooks/use-today";
 import { purgeFiles } from "@/lib/observation-actions";
 import { downloadCsv, filterObservations, hasActiveFilters, observationsToCsv } from "@/lib/observation-utils";
@@ -25,7 +26,8 @@ export function ObservationsView() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const filtered = useMemo(() => filterObservations(observations, filters), [observations, filters]);
+  const siteName = useSiteName();
+  const filtered = useMemo(() => filterObservations(observations, filters, siteName), [observations, filters, siteName]);
   const selected = selectedId ? (observations.find((o) => o.id === selectedId) ?? null) : null;
   const filtering = hasActiveFilters(filters);
 
@@ -37,7 +39,7 @@ export function ObservationsView() {
       return;
     }
     try {
-      downloadCsv(observationsToCsv(filtered), `observations-gmc-${today || "export"}.csv`);
+      downloadCsv(observationsToCsv(filtered, siteName), `observations-gmc-${today || "export"}.csv`);
       toast.success("Export CSV généré", { description: pluralize(filtered.length, "observation exportée", "observations exportées") });
     } catch {
       toast.error("L'export CSV a échoué.");

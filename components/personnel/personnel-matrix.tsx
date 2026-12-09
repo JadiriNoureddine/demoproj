@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteName } from "@/components/sites/site-name";
 import { TrainingStatusCard } from "@/components/personnel/training-status-card";
 import { TRAINING_CATEGORIES } from "@/data/training-categories";
 import { fullName, matrixName, trainingKey } from "@/lib/personnel/personnel-logic";
@@ -74,7 +75,7 @@ export function PersonnelMatrix({
                 >
                   {matrixName(p)}
                 </button>
-                <span className="mt-1 block text-xs text-ink-muted">{p.siteId}</span>
+                <span className="mt-1 block text-xs text-ink-muted"><SiteName id={p.siteId} /></span>
               </th>
               <td className="border-b border-line-soft px-3 py-4 align-top font-mono text-sm">{p.cin}</td>
               <td className="border-b border-line-soft px-3 py-4 align-top text-sm">{p.jobTitle}</td>

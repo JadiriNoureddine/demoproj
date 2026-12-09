@@ -2,6 +2,7 @@
  * Opérations métier : elles coordonnent IndexedDB (photos) et LocalStorage (observations)
  * en nettoyant les images si l'enregistrement échoue.
  */
+import { assertSiteAssignable } from "@/lib/sites/site-store";
 import { deleteImage, saveImage } from "@/lib/image-db";
 import { deleteFilesIfUnused } from "@/lib/image-refs";
 import {
@@ -61,6 +62,7 @@ function buildObservation(
 }
 
 export async function createFromForm(v: ObservationFormValues, photo: ImageValue): Promise<Observation> {
+  v = { ...v, site: assertSiteAssignable(v.site) };
   const { ref, created } = await persistImage(photo);
   const year = Number.parseInt(v.date.slice(0, 4), 10) || new Date().getFullYear();
   const observation = buildObservation(v, {
@@ -78,6 +80,7 @@ export async function createFromForm(v: ObservationFormValues, photo: ImageValue
 }
 
 export async function updateFromForm(previous: Observation, v: ObservationFormValues, photo: ImageValue): Promise<Observation> {
+  v = { ...v, site: assertSiteAssignable(v.site, previous.site) };
   const { ref, created } = await persistImage(photo);
   const observation = buildObservation(v, { id: previous.id, createdAt: previous.createdAt, photoId: ref, previous });
   try {

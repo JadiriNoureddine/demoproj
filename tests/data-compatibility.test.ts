@@ -1,3 +1,4 @@
+import { LEGACY_SITE_ALIASES } from "@/data/sites";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { APP_VERSION } from "@/data/config";
@@ -46,12 +47,13 @@ describe("compatibilité des données v1.0.0", () => {
   beforeEach(() => resetStorage({ [STORAGE_KEYS.observations]: [v100Observation] }));
 
   it("une observation v1.0.0 reste lisible à l'identique", () => {
-    expect(sanitizeObservation(v100Observation)).toEqual(v100Observation);
+    // Seul le nom de chantier enregistré est lu comme alias de son identifiant stable (v1.4.0).
+    expect(sanitizeObservation(v100Observation)).toEqual({ ...v100Observation, site: LEGACY_SITE_ALIASES[v100Observation.site] });
   });
 
   it("la migration conserve les observations existantes et ajoute les 2 observations liées de la démo", () => {
     const list = observationsCollection.items();
-    expect(list.find((o) => o.id === "OBS-2026-0042")).toEqual(v100Observation);
+    expect(list.find((o) => o.id === "OBS-2026-0042")).toEqual({ ...v100Observation, site: LEGACY_SITE_ALIASES[v100Observation.site] });
     const linked = list.filter((o) => o.source);
     expect(linked).toHaveLength(2);
     // Références attribuées après les existantes, sans collision.
@@ -63,7 +65,7 @@ describe("compatibilité des données v1.0.0", () => {
       manufacturer: "XCMG",
       chassisNumber: "00043",
       company: "GMC",
-      site: "Parc Éolien de Boujmil",
+      site: "site-001",
       inspectionFrequency: 10,
     });
     expect(inspectionsCollection.items()).toHaveLength(1);
@@ -112,7 +114,7 @@ describe("premier lancement et données corrompues", () => {
 describe("version", () => {
   it("la version affichée correspond à package.json", () => {
     const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
-    expect(pkg.version).toBe("1.3.0");
+    expect(pkg.version).toBe("1.4.0");
     expect(APP_VERSION).toBe(pkg.version);
   });
 });
