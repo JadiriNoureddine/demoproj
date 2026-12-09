@@ -4,6 +4,46 @@ Toutes les évolutions notables de la démonstration GMC HSE sont consignées ic
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.3.0] — 2026-12-09
+
+### Ajouté
+
+- **Module « Indicateurs clés HSE »** (`/indicateurs`), activé dans la barre latérale et devenu la page
+  d'accueil. Tous les indicateurs sont calculés à partir des données enregistrées des autres modules.
+  - Filtres chantier et dates « Du / au » (inclusifs, début ≤ fin vérifié) pour les observations et les
+    inspections ; sélecteurs « Année » (graphiques) et « Période » (cartes du bilan).
+  - Effectif moyen et heures travaillées du mois, avec la couverture des bilans (« 2 / 3 bilans mensuels
+    renseignés… ») et le signalement des totaux partiels.
+  - Accidents et incidents : 5 compteurs, taux de fréquence interne et taux de gravité (conventions de
+    démonstration documentées), calculés uniquement pour une période complète avec des heures > 0.
+  - Graphiques Recharts en 3 onglets (Accidents, Effectifs et heures, Inspections) avec légende,
+    info-bulle, unités, état vide et tableau « Voir les valeurs » ; les valeurs manquantes ne sont pas
+    tracées à zéro.
+  - Inspections : « Échéances de la période réalisées » et « Contrôles conformes » (« Non applicable »
+    exclu).
+  - Documents des équipements : statuts actuels des matériels actifs (4 catégories).
+  - Statistiques d'observations par domaine et anomalies détectées en inspection (graphique par état,
+    tableau ouvrant la fiche de l'observation, nombre à résoudre mis à jour en direct).
+  - Panneau « Comprendre les indicateurs ».
+- **Bilans mensuels** (`MonthlyReport`) : modèle partagé, stockage LocalStorage, unicité chantier / mois,
+  validation, et bilans fictifs de démonstration (dont un bilan absent et une valeur non renseignée).
+- **Échéances d'inspection** (`InspectionOccurrence`) : chaque date prévue est enregistrée et reliée
+  explicitement à l'inspection qui la réalise (`scheduledOccurrenceId`, facultatif).
+- Tests des calculs (TF, TG, heures nulles, périodes incomplètes, zéros saisis, « Non applicable » exclu,
+  échéances sans historique inventé, documents, domaines, anomalies) et de la migration v1.2.0 → v1.3.0.
+
+### Modifié
+
+- La page d'accueil redirige vers `/indicateurs` (au lieu de `/observations`).
+- Enregistrer, modifier, archiver, restaurer ou supprimer un matériel, ou enregistrer une inspection, met
+  à jour les échéances dans la même opération atomique.
+
+### Migration
+
+- Schéma 4, une seule fois et sans rien effacer : pour un navigateur existant, seule l'échéance courante
+  de chaque matériel actif est enregistrée (aucun historique reconstitué) et des bilans mensuels fictifs
+  sont ajoutés si la clé est absente. Le module Personnel et formations n'est pas modifié.
+
 ## [1.2.0] — 2026-12-08
 
 ### Ajouté

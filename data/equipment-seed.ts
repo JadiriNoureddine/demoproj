@@ -12,7 +12,8 @@ import {
 import { addDays } from "@/lib/dates";
 import { applyInspection, withSchedule } from "@/lib/equipment/schedule";
 import { buildInspectionRecord, type CheckpointAnswer } from "@/lib/equipment/inspection-logic";
-import type { DocumentState, DocumentType, Equipment, EquipmentDocument, Inspection } from "@/types/equipment";
+import { newOccurrence, recordInspection } from "@/lib/equipment/occurrences";
+import type { DocumentState, DocumentType, Equipment, EquipmentDocument, Inspection, InspectionOccurrence } from "@/types/equipment";
 import type { AnomalyObservation, Observation } from "@/types/observation";
 
 export const SEED_EXCAVATOR_ID = "eq-pe520";
@@ -26,6 +27,8 @@ export interface EquipmentSeed {
   inspections: Inspection[];
   /** Observations générées par l'inspection de démonstration (à ajouter aux existantes). */
   observations: AnomalyObservation[];
+  /** Échéances planifiées (v1.3.0). */
+  occurrences: InspectionOccurrence[];
 }
 
 export function buildEquipmentSeed(today: string, existingObservations: Observation[]): EquipmentSeed {
@@ -230,7 +233,12 @@ export function buildEquipmentSeed(today: string, existingObservations: Observat
     existingInspections: [],
     now: `${inspectionDate}T09:30:00.000Z`,
   });
+  // Échéances (v1.3.0) : la première inspection prévue de chaque matériel ; celle de la pelle
+  // est réalisée par l'inspection de démonstration, puis la suivante est planifiée.
+  const firstDue = equipment.map((e) => newOccurrence(e, e.firstInspectionDate, now, "planning", `occ-seed-${e.id}-1`));
   equipment = equipment.map((e) => (e.id === excavator.id ? applyInspection(e, inspectionDate, now) : e));
+  const planned = recordInspection(firstDue, equipment.find((e) => e.id === excavator.id)!, inspection.id, now);
+  const linked = planned.occurrenceId ? { ...inspection, scheduledOccurrenceId: planned.occurrenceId } : inspection;
 
-  return { equipment, documents, inspections: [inspection], observations };
+  return { equipment, documents, inspections: [linked], observations, occurrences: planned.occurrences };
 }

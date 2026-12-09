@@ -21,7 +21,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { slug: "indicateurs", label: "Indicateurs clés HSE", icon: LayoutDashboard, implemented: false, description: "Tableaux de bord TF, TG, taux de clôture et tendances par chantier." },
+  { slug: "indicateurs", label: "Indicateurs clés HSE", icon: LayoutDashboard, implemented: true, description: "Tableau de bord : effectifs, accidents, TF, TG, inspections, documents et observations." },
   { slug: "observations", label: "Observations", icon: ClipboardList, implemented: true, description: "Remontées terrain, anomalies et bonnes pratiques." },
   { slug: "equipements", label: "Équipements et inspections", icon: HardHat, implemented: true, description: "Registre des équipements, vérifications périodiques et inspections." },
   { slug: "personnel", label: "Personnel et formations", icon: Users, implemented: true, description: "Habilitations, formations, échéances et justificatifs du personnel." },

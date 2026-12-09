@@ -1,16 +1,79 @@
 # GMC HSE – Observations, équipements, personnel et formations (démonstration)
 
-Version **1.2.0** — voir le [CHANGELOG](CHANGELOG.md).
+Version **1.3.0** — voir le [CHANGELOG](CHANGELOG.md).
 
 Application web de démonstration pour **GMC (La Générale des Mines et Carrières)** : gestion des
 observations HSE (Santé, Sécurité, Environnement) sur chantier. Elle sert à présenter le produit :
 ce n'est pas un système de production. Les données sont **fictives** et restent dans le navigateur.
 
-Trois modules sont implémentés : **Observations** (v1.0.0), **Équipements et inspections** (v1.1.0) et
-**Personnel et formations** (v1.2.0).
+Quatre modules sont implémentés : **Indicateurs clés HSE** (v1.3.0, page d'accueil), **Observations**
+(v1.0.0), **Équipements et inspections** (v1.1.0) et **Personnel et formations** (v1.2.0).
 Les autres entrées du menu affichent « Module à venir ».
 
 ## Fonctionnalités
+
+### Indicateurs clés HSE (v1.3.0)
+
+Tableau de bord central (`/indicateurs`, page d'accueil). Tous les chiffres sont recalculés à partir des
+données enregistrées des autres modules : aucun compteur n'est saisi ou dupliqué, et les mises à jour
+(nouvelle observation, inspection enregistrée, anomalie clôturée) apparaissent immédiatement.
+
+- **Filtres** : chantier (« Tous les chantiers » par défaut) et dates « Du / au » (jours calendaires,
+  bornes incluses, début ≤ fin vérifié). Les dates filtrent les observations (date du constat) et les
+  inspections réalisées (date d'inspection). Les statuts de documents restent ceux du jour.
+- **Bilans mensuels** : sélecteur « Période » (AAAA-MM) pour les cartes du bilan (effectif moyen, heures
+  travaillées, accidents et taux) et sélecteur « Année » pour les graphiques mensuels. L'effectif provient
+  des bilans mensuels, pas du nombre de fiches du personnel.
+- **Accidents et incidents** : incidents, accidents sans arrêt, avec arrêt non mortels, mortels, journées
+  perdues, taux de fréquence interne et taux de gravité.
+- **Graphiques** (Recharts), en 3 onglets : Accidents (événements, journées perdues, TF, TG), Effectifs et
+  heures, Inspections (échéances prévues / réalisées, taux de conformité). Chaque graphique a une légende,
+  une info-bulle, des unités, un état vide et un tableau « Voir les valeurs ».
+- **Inspections** : « Échéances de la période réalisées » et « Contrôles conformes ».
+- **Documents des équipements** : statuts actuels des 7 documents de chaque matériel actif (archivés
+  exclus), calculés avec la même fonction que le module Équipements.
+- **Observations** : total, répartition SOR · Sécurité / EOR · Environnement (et Santé lorsqu'il y en a),
+  anomalies et bonnes pratiques ; la somme des domaines est égale au total.
+- **Anomalies détectées en inspection** : nombre à résoudre, graphique par état et tableau (matériel,
+  anomalie, responsable, échéance, état). Une ligne ouvre la fiche de l'observation existante. Un matériel
+  archivé ou supprimé est signalé ; ses informations d'origine restent affichées.
+- Panneau repliable « Comprendre les indicateurs » reprenant les définitions ci-dessous.
+
+#### Définitions et conventions de démonstration
+
+| Indicateur | Calcul |
+| --- | --- |
+| Taux de fréquence interne (TF) | (accidents avec arrêt non mortels + accidents mortels) × 1 000 000 / heures travaillées |
+| Taux de gravité (TG) | journées perdues × 1 000 / heures travaillées |
+| Échéances réalisées | échéances enregistrées réalisées / échéances enregistrées échues ou réalisées de la période |
+| Contrôles conformes | conformes / (conformes + non conformes) ; « Non applicable » exclu |
+
+- TF et TG sont des **conventions internes de démonstration**, à valider par l'entreprise. Ils ne sont
+  calculés que pour une période **complète** (un bilan pour chaque chantier sélectionné, toutes valeurs
+  renseignées) avec des heures > 0 ; sinon « N/D ». Pour plusieurs chantiers, numérateurs et dénominateurs
+  sont additionnés : on ne fait jamais la moyenne de taux. L'arrondi n'intervient qu'à l'affichage.
+- **Valeur manquante ≠ zéro** : une valeur non saisie s'affiche « À renseigner » et n'est jamais tracée à
+  zéro ; un zéro saisi s'affiche « 0 ». Un total auquel il manque un chantier ou une valeur est signalé
+  « partiel » et n'est pas tracé (il figure dans « Voir les valeurs »).
+- **Échéances** : chaque date d'inspection prévue est enregistrée (`InspectionOccurrence`) et l'inspection
+  qui la réalise y est reliée explicitement (`scheduledOccurrenceId`). Chaque échéance compte une fois ;
+  une inspection sans échéance ouverte (hors planning) n'est pas comptée ; les échéances annulées
+  (matériel archivé) et futures non réalisées sont exclues. Sans échéance enregistrée : « N/D ». Aucun
+  historique antérieur à la v1.3.0 n'est reconstitué : les mois sans historique restent vides.
+- **Contrôles conformes** : calculés sur les résultats enregistrés des inspections. Clôturer l'anomalie
+  ensuite ne modifie pas ce résultat historique.
+- **État des anomalies** : « À valider » (correction déclarée en attente de validation) est regroupé avec
+  « En cours ».
+- Ces indicateurs ne constituent ni une certification officielle ni une déclaration réglementaire.
+
+#### Bilans mensuels (`MonthlyReport`)
+
+Modèle partagé, prévu pour le futur module « Bilan mensuel » (non implémenté) : `id`, `siteId`, `year`,
+`month`, `averageWorkforce`, `workedHours`, `incidents`, `accidentsWithoutLostTime`,
+`nonFatalLostTimeAccidents`, `fatalAccidents`, `lostDays` (nombre ou `null` si non renseigné),
+`createdAt`, `updatedAt`. Un seul bilan par chantier et par mois (`lib/monthly-reports.ts`). Des bilans
+fictifs des 6 mois précédant la première initialisation sont ajoutés une fois ; ils incluent un bilan
+absent et une valeur non renseignée pour illustrer les périodes incomplètes.
 
 - Liste des observations (tableau sur ordinateur et tablette, cartes sur mobile) avec compteur de résultats
 - Recherche par description, référence, chantier et zone (sans tenir compte des accents ni de la casse)
@@ -96,6 +159,7 @@ Les autres entrées du menu affichent « Module à venir ».
 | --- | --- |
 | Framework | Next.js 16 (App Router), React 19, TypeScript strict |
 | Styles | Tailwind CSS 4, composants dans le style shadcn/ui (primitives Radix UI) |
+| Graphiques | Recharts |
 | Icônes | Lucide React |
 | Notifications | Sonner |
 | Données | LocalStorage (données structurées) et IndexedDB (photos et pièces jointes) |
@@ -109,7 +173,8 @@ variable d'environnement.
 ```
 app/
   layout.tsx                 Gabarit global : barre latérale, en-tête, notifications
-  page.tsx                   Redirige vers /observations
+  page.tsx                   Redirige vers /indicateurs
+  indicateurs/page.tsx       Indicateurs clés HSE (tableau de bord)
   observations/page.tsx      Module Observations
   equipements/page.tsx       Module Équipements et inspections
   personnel/page.tsx         Module Personnel et formations
@@ -199,6 +264,12 @@ matériel est recalculé à partir des observations liées non clôturées.
   `public/demo/justificatif-demo.pdf`). Aucune donnée existante n'est modifiée ; une liste vidée par
   l'utilisateur n'est jamais réinitialisée. « Restaurer les données de démonstration » (page Observations)
   ne touche pas au personnel.
+- **Migration v1.3.0** (schéma 4) : clés `gmc-hse-demo:inspection-schedule:v1` (échéances d'inspection) et
+  `gmc-hse-demo:monthly-reports:v1` (bilans mensuels). Une seule fois, et seulement si la clé est absente.
+  Pour un navigateur existant, seule l'échéance courante (prochaine inspection) de chaque matériel actif est
+  enregistrée : les inspections passées ne sont pas reliées a posteriori. Les données existantes ne sont
+  pas modifiées et le champ `scheduledOccurrenceId` des inspections est facultatif. « Restaurer les données
+  de démonstration » réinitialise les échéances avec les matériels, mais pas les bilans mensuels.
 - Enregistrement d'une rubrique : les nouveaux fichiers sont d'abord copiés dans IndexedDB, puis le suivi
   et les métadonnées sont écrits en une seule opération. En cas d'échec, les fichiers copiés sont supprimés ;
   les fichiers retirés ne sont effacés qu'après un enregistrement réussi.

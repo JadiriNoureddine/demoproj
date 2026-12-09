@@ -5,10 +5,14 @@ export const STORAGE_KEYS = {
   equipment: "gmc-hse-demo:equipment:v1",
   equipmentDocuments: "gmc-hse-demo:equipment-documents:v1",
   inspections: "gmc-hse-demo:inspections:v1",
+  /** Échéances d'inspection planifiées (v1.3.0). */
+  inspectionSchedule: "gmc-hse-demo:inspection-schedule:v1",
   /** Personnel et formations (v1.2.0). */
   personnel: "gmc-hse-demo:personnel:v1",
   personnelTrainings: "gmc-hse-demo:personnel-trainings:v1",
   personnelAttachments: "gmc-hse-demo:personnel-attachments:v1",
+  /** Bilans mensuels des chantiers (v1.3.0, modèle partagé avec le futur module Bilan mensuel). */
+  monthlyReports: "gmc-hse-demo:monthly-reports:v1",
   /** Métadonnées : migrations et initialisations déjà effectuées. */
   meta: "gmc-hse-demo:meta",
 } as const;
@@ -17,13 +21,14 @@ export const ALL_STORAGE_KEYS: readonly string[] = Object.values(STORAGE_KEYS);
 
 /**
  * Clés remplacées par « Restaurer les données de démonstration » (page Observations) :
- * observations, matériels, documents et inspections, qui sont liés entre eux.
- * Le personnel et ses justificatifs ne sont jamais effacés par cette action.
+ * observations, matériels, documents, inspections et échéances, qui sont liés entre eux.
+ * Le personnel, ses justificatifs et les bilans mensuels ne sont jamais effacés par cette action.
  */
 export const DEMO_RESET_KEYS: readonly string[] = [
   STORAGE_KEYS.observations,
   STORAGE_KEYS.equipment,
   STORAGE_KEYS.equipmentDocuments,
   STORAGE_KEYS.inspections,
+  STORAGE_KEYS.inspectionSchedule,
   STORAGE_KEYS.meta,
 ];
