@@ -1,5 +1,6 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
 import { useState } from "react";
 import { LoaderCircle, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -34,7 +35,7 @@ export function CorrectionDialog({
       <DialogContent
         size="md"
         title={observation.correction ? "Modifier l'action corrective" : "Ajouter une correction"}
-        description={`${observation.id} · ${observation.site} — ${observation.zone}`}
+        description={`${observation.id} · ${siteNameOf(observation.site)} — ${observation.zone}`}
       >
         <CorrectionForm observation={observation} onDone={() => onOpenChange(false)} />
       </DialogContent>

@@ -1,5 +1,7 @@
 "use client";
 
+import { SiteSelect } from "@/components/sites/site-select";
+import { assignableOrDefault } from "@/lib/sites/site-store";
 import { useState } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -9,7 +11,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { compatibleTemplates, defaultTemplateFor, findChecklistTemplate, isTemplateCompatible } from "@/data/checklists";
-import { DEFAULT_REPORTER_COMPANY, SITES } from "@/data/config";
+import { DEFAULT_REPORTER_COMPANY } from "@/data/config";
 import { EQUIPMENT_KIND_LABELS, EQUIPMENT_TYPES } from "@/data/equipment-config";
 import { useToday } from "@/hooks/use-today";
 import { formatDate } from "@/lib/dates";
@@ -66,7 +68,7 @@ function EquipmentForm({ equipment, defaultSite, onDone }: { equipment: Equipmen
       manufacturer: "",
       chassisNumber: "",
       company: DEFAULT_REPORTER_COMPANY,
-      site: defaultSite || SITES[0],
+      site: assignableOrDefault(defaultSite),
       inspectionFrequency: "10",
       firstInspectionDate: today,
       checklistTemplateId: defaultTemplateFor("materiel", type)?.id ?? "",
@@ -161,11 +163,7 @@ function EquipmentForm({ equipment, defaultSite, onDone }: { equipment: Equipmen
             <Input id="eq-chassis" value={values.chassisNumber} onChange={(e) => set("chassisNumber", e.target.value)} aria-invalid={inv("chassisNumber")} maxLength={40} />
           </Field>
           <Field label="Chantier" htmlFor="eq-site" required>
-            <NativeSelect id="eq-site" value={values.site} onChange={(e) => set("site", e.target.value as Site)}>
-              {SITES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </NativeSelect>
+            <SiteSelect id="eq-site" mode="assign" value={values.site} current={equipment?.site} onChange={(s) => set("site", s)} />
           </Field>
           <Field label="Fréquence d'inspection (jours)" htmlFor="eq-freq" required error={errors.inspectionFrequency} hint="Ajustable selon les risques.">
             <Input

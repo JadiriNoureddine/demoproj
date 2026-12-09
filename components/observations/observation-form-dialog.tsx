@@ -1,5 +1,8 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
+import { SiteSelect } from "@/components/sites/site-select";
+import { assignableOrDefault } from "@/lib/sites/site-store";
 import { useRef, useState } from "react";
 import { LoaderCircle, Save, ThumbsUp, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -15,7 +18,6 @@ import {
   CATEGORIES,
   DOMAINS,
   PRIORITIES,
-  SITES,
   SITUATIONS,
   STATUSES,
   UNASSIGNED_LABEL,
@@ -38,9 +40,14 @@ interface Props {
   /** Observation à modifier ; absente pour une création. */
   observation?: Observation | null;
   onSaved?: (observation: Observation) => void;
+  /**
+   * Chantier imposé (accès terrain par QR code) : la liste est verrouillée sur ce chantier
+   * pour éviter d'enregistrer l'observation ailleurs.
+   */
+  lockedSite?: string;
 }
 
-export function ObservationFormDialog({ open, onOpenChange, observation, onSaved }: Props) {
+export function ObservationFormDialog({ open, onOpenChange, observation, onSaved, lockedSite }: Props) {
   const editing = !!observation;
   const [dirty, setDirty] = useState(false);
   return (
@@ -66,6 +73,7 @@ export function ObservationFormDialog({ open, onOpenChange, observation, onSaved
       >
         <ObservationForm
           observation={observation ?? null}
+          lockedSite={lockedSite}
           onDirty={() => setDirty(true)}
           onCancel={() => onOpenChange(false)}
           onSaved={(saved) => {
@@ -81,11 +89,13 @@ export function ObservationFormDialog({ open, onOpenChange, observation, onSaved
 
 function ObservationForm({
   observation,
+  lockedSite,
   onDirty,
   onCancel,
   onSaved,
 }: {
   observation: Observation | null;
+  lockedSite?: string;
   onDirty: () => void;
   onCancel: () => void;
   onSaved: (observation: Observation) => void;
@@ -93,7 +103,9 @@ function ObservationForm({
   const today = useToday();
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<ObservationFormValues>(() =>
-    observation ? valuesFromObservation(observation, today) : emptyFormValues(today),
+    observation
+      ? valuesFromObservation(observation, today)
+      : { ...emptyFormValues(today), site: lockedSite ?? assignableOrDefault(null) },
   );
   const [photo, setPhoto] = useState<ImageValue>(() =>
     observation?.photoId ? { kind: "existing", ref: observation.photoId } : NO_IMAGE,
@@ -144,7 +156,7 @@ function ObservationForm({
         ? await updateFromForm(observation, values, photo)
         : await createFromForm(values, photo);
       toast.success(observation ? "Observation mise à jour" : "Observation enregistrée", {
-        description: `${saved.id} · ${saved.site}`,
+        description: `${saved.id} · ${siteNameOf(saved.site)}`,
       });
       onSaved(saved);
     } catch (error) {
@@ -206,12 +218,22 @@ function ObservationForm({
         ) : null}
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-          <Field label="Chantier" htmlFor="f-site" required>
-            <NativeSelect id="f-site" value={values.site} onChange={(e) => set("site", e.target.value as typeof values.site)}>
-              {SITES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </NativeSelect>
+          <Field label="Chantier" htmlFor="f-site" required error={errors.site}>
+            <SiteSelect
+              id="f-site"
+              mode="assign"
+              value={values.site}
+              current={observation?.site ?? lockedSite}
+              onChange={(site) => set("site", site)}
+              disabled={!!lockedSite}
+              aria-invalid={inv("site")}
+              aria-describedby={lockedSite ? "f-site-locked" : undefined}
+            />
+            {lockedSite ? (
+              <p id="f-site-locked" className="mt-1.5 text-xs text-ink-muted">
+                Chantier fixé par le QR code scanné.
+              </p>
+            ) : null}
           </Field>
           <Field label="Zone / emplacement" htmlFor="f-zone" required error={errors.zone}>
             <Input

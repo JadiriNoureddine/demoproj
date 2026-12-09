@@ -54,7 +54,20 @@ function fieldRecord<T>(fn: (field: MonthlyReportField) => T): Record<MonthlyRep
   return Object.fromEntries(MONTHLY_REPORT_FIELDS.map((f) => [f, fn(f)])) as Record<MonthlyReportField, T>;
 }
 
-export function aggregateMonth(reports: MonthlyReport[], sites: Site[], year: number, month: number): MonthAggregate {
+/**
+ * `includeReportingSites` (vue « Tous les chantiers ») : un chantier non attendu (inactif ou
+ * archivé) qui a déposé un bilan ce mois-là est ajouté aux chantiers attendus.
+ */
+export function aggregateMonth(
+  reports: MonthlyReport[],
+  expected: Site[],
+  year: number,
+  month: number,
+  options: { includeReportingSites?: boolean } = {},
+): MonthAggregate {
+  const sites = options.includeReportingSites
+    ? [...new Set([...expected, ...reports.filter((r) => r.year === year && r.month === month).map((r) => r.siteId)])]
+    : expected;
   const found = sites
     .map((site) => reports.find((r) => r.siteId === site && r.year === year && r.month === month))
     .filter((r): r is MonthlyReport => r !== undefined);
@@ -82,8 +95,8 @@ export function aggregateMonth(reports: MonthlyReport[], sites: Site[], year: nu
 }
 
 /** Les 12 mois d'une année. */
-export function aggregateYear(reports: MonthlyReport[], sites: Site[], year: number): MonthAggregate[] {
-  return Array.from({ length: 12 }, (_, i) => aggregateMonth(reports, sites, year, i + 1));
+export function aggregateYear(reports: MonthlyReport[], sites: Site[], year: number, options: { includeReportingSites?: boolean } = {}): MonthAggregate[] {
+  return Array.from({ length: 12 }, (_, i) => aggregateMonth(reports, sites, year, i + 1, options));
 }
 
 const MONTHS_SHORT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];

@@ -1,5 +1,7 @@
 "use client";
 
+import { SiteName } from "@/components/sites/site-name";
+import { siteNameOf } from "@/lib/sites/site-store";
 import { useMemo, useState } from "react";
 import { LoaderCircle, Save, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -39,7 +41,7 @@ export function TrainingDetailsModal({
         <DialogContent
           size="lg"
           title={target.category.label}
-          description={`${fullName(target.person)} · ${target.person.company} · ${target.person.siteId}`}
+          description={`${fullName(target.person)} · ${target.person.company} · ${siteNameOf(target.person.siteId)}`}
         >
           <TrainingForm
             key={`${target.person.id}-${target.category.id}`}
@@ -138,7 +140,7 @@ function TrainingForm({
           </div>
           <div>
             <dt className="text-xs text-ink-muted">Chantier</dt>
-            <dd>{person.siteId}</dd>
+            <dd><SiteName id={person.siteId} /></dd>
           </div>
         </dl>
 

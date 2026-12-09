@@ -3,7 +3,6 @@
  * Ils s'appliquent aux observations (date du constat) et aux inspections réalisées
  * (date d'inspection) ; les statuts de documents sont toujours ceux du jour.
  */
-import { SITES } from "@/data/config";
 import { isIsoDate } from "@/lib/dates";
 import type { Inspection } from "@/types/equipment";
 import type { IsoDate, Observation, Site } from "@/types/observation";
@@ -36,9 +35,13 @@ export function inDateRange(date: IsoDate, from: string, to: string): boolean {
   return true;
 }
 
-/** Chantiers couverts par le filtre (tous si aucun n'est choisi). */
-export function selectedSites(site: Site | ""): Site[] {
-  return site ? [site] : [...SITES];
+/**
+ * Chantiers attendus dans les bilans : le chantier filtré, sinon les chantiers actifs de
+ * l'annuaire central (un chantier inactif ou archivé ne rend pas une période incomplète ; ses
+ * bilans existants restent comptés, voir `aggregateMonth`).
+ */
+export function selectedSites(site: Site | "", activeSiteIds: readonly Site[]): Site[] {
+  return site ? [site] : [...activeSiteIds];
 }
 
 export function filterDashboardObservations(list: Observation[], filters: DashboardFilters): Observation[] {

@@ -1,5 +1,6 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
 import { Dialog, DialogBody, DialogContent } from "@/components/ui/dialog";
 import { DocumentStatusCard } from "@/components/equipment/document-status-card";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/data/equipment-config";
@@ -24,7 +25,7 @@ export function DocumentsOverviewDialog({
   return (
     <Dialog open={!!equipment} onOpenChange={onOpenChange}>
       {equipment ? (
-        <DialogContent size="md" title={`Documents et échéances — ${equipment.name}`} description={`${equipment.reference} · ${equipment.company} · ${equipment.site}`}>
+        <DialogContent size="md" title={`Documents et échéances — ${equipment.name}`} description={`${equipment.reference} · ${equipment.company} · ${siteNameOf(equipment.site)}`}>
           <DialogBody>
             <ul className="divide-y divide-line-soft">
               {DOCUMENT_TYPES.map((type) => (

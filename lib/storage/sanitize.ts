@@ -7,13 +7,13 @@ import {
   CATEGORIES,
   DOMAINS,
   PRIORITIES,
-  SITES,
   SITUATIONS,
   STATUSES,
 } from "@/data/config";
 import { DOCUMENT_STATES, DOCUMENT_TYPES, EQUIPMENT_KINDS, INSPECTION_RESULTS } from "@/data/equipment-config";
 import { TRAINING_STATES } from "@/data/personnel-config";
 import { isIsoDate } from "@/lib/dates";
+import { normalizeSiteRef } from "@/lib/sites/site-ref";
 import type {
   Equipment,
   EquipmentDocument,
@@ -24,6 +24,7 @@ import type { AnomalyObservation, Observation, ObservationSource } from "@/types
 import type { Attachment, Person, PersonTraining } from "@/types/personnel";
 import { MONTHLY_REPORT_FIELDS, type MonthlyReport } from "@/types/monthly-report";
 import type { InspectionOccurrence } from "@/types/equipment";
+import { SITE_ROLES, SITE_STATUSES, type ConstructionSite, type SiteMember, type SiteRecipient } from "@/types/site";
 
 type Obj = Record<string, unknown>;
 
@@ -55,13 +56,14 @@ export function sanitizeObservation(raw: unknown): Observation | null {
   if (!isObj(raw)) return null;
   const o = raw;
   if (typeof o.id !== "string" || !o.id) return null;
-  if (!includes(DOMAINS, o.domain) || !includes(SITES, o.site) || !includes(CATEGORIES, o.category)) return null;
+  const site = normalizeSiteRef(o.site);
+  if (!includes(DOMAINS, o.domain) || !site || !includes(CATEGORIES, o.category)) return null;
   if (!isIsoDate(o.date)) return null;
   const source = sanitizeSource(o.source);
   const base = {
     id: o.id,
     domain: o.domain,
-    site: o.site,
+    site,
     zone: str(o.zone),
     category: o.category,
     description: str(o.description),
@@ -97,7 +99,8 @@ export function sanitizeObservation(raw: unknown): Observation | null {
 
 export function sanitizeEquipment(raw: unknown): Equipment | null {
   if (!isObj(raw) || typeof raw.id !== "string" || !raw.id) return null;
-  if (!includes(SITES, raw.site) || !isIsoDate(raw.firstInspectionDate)) return null;
+  const site = normalizeSiteRef(raw.site);
+  if (!site || !isIsoDate(raw.firstInspectionDate)) return null;
   const frequency = Number(raw.inspectionFrequency);
   return {
     id: raw.id,
@@ -108,7 +111,7 @@ export function sanitizeEquipment(raw: unknown): Equipment | null {
     manufacturer: str(raw.manufacturer),
     chassisNumber: str(raw.chassisNumber),
     company: str(raw.company),
-    site: raw.site,
+    site,
     inspectionFrequency: Number.isInteger(frequency) && frequency > 0 ? frequency : 30,
     firstInspectionDate: raw.firstInspectionDate,
     checklistTemplateId: str(raw.checklistTemplateId),
@@ -161,7 +164,8 @@ export function sanitizeInspection(raw: unknown): Inspection | null {
   if (!isObj(raw) || typeof raw.id !== "string" || typeof raw.equipmentId !== "string") return null;
   if (!isIsoDate(raw.inspectionDate) || !isObj(raw.equipment) || !Array.isArray(raw.results)) return null;
   const e = raw.equipment;
-  if (!includes(SITES, e.site)) return null;
+  const site = normalizeSiteRef(e.site);
+  if (!site) return null;
   return {
     id: raw.id,
     submissionKey: str(raw.submissionKey) || raw.id,
@@ -173,7 +177,7 @@ export function sanitizeInspection(raw: unknown): Inspection | null {
       manufacturer: str(e.manufacturer),
       chassisNumber: str(e.chassisNumber),
       company: str(e.company),
-      site: e.site,
+      site,
     },
     inspectionDate: raw.inspectionDate,
     responsible: str(raw.responsible),
@@ -193,7 +197,8 @@ export function sanitizeInspection(raw: unknown): Inspection | null {
 
 export function sanitizePerson(raw: unknown): Person | null {
   if (!isObj(raw) || typeof raw.id !== "string" || !raw.id) return null;
-  if (!includes(SITES, raw.siteId)) return null;
+  const siteId = normalizeSiteRef(raw.siteId);
+  if (!siteId) return null;
   return {
     id: raw.id,
     firstName: str(raw.firstName),
@@ -201,7 +206,7 @@ export function sanitizePerson(raw: unknown): Person | null {
     cin: str(raw.cin),
     jobTitle: str(raw.jobTitle),
     company: str(raw.company),
-    siteId: raw.siteId,
+    siteId,
     createdAt: str(raw.createdAt),
     updatedAt: str(raw.updatedAt),
     deletedAt: strOrNull(raw.deletedAt),
@@ -246,22 +251,25 @@ function measure(v: unknown): number | null {
 }
 
 export function sanitizeMonthlyReport(raw: unknown): MonthlyReport | null {
-  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id || !includes(SITES, raw.siteId)) return null;
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id) return null;
+  const siteId = normalizeSiteRef(raw.siteId);
+  if (!siteId) return null;
   const year = Number(raw.year);
   const month = Number(raw.month);
   if (!Number.isInteger(year) || year < 2000 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) return null;
   const values = Object.fromEntries(MONTHLY_REPORT_FIELDS.map((f) => [f, measure(raw[f])])) as Pick<MonthlyReport, (typeof MONTHLY_REPORT_FIELDS)[number]>;
-  return { id: raw.id, siteId: raw.siteId, year, month, ...values, createdAt: str(raw.createdAt), updatedAt: str(raw.updatedAt) };
+  return { id: raw.id, siteId, year, month, ...values, createdAt: str(raw.createdAt), updatedAt: str(raw.updatedAt) };
 }
 
 export function sanitizeOccurrence(raw: unknown): InspectionOccurrence | null {
   if (!isObj(raw) || typeof raw.id !== "string" || typeof raw.equipmentId !== "string") return null;
-  if (!includes(SITES, raw.site) || !isIsoDate(raw.dueDate)) return null;
+  const site = normalizeSiteRef(raw.site);
+  if (!site || !isIsoDate(raw.dueDate)) return null;
   const status = raw.status === "realisee" || raw.status === "annulee" ? raw.status : "prevue";
   return {
     id: raw.id,
     equipmentId: raw.equipmentId,
-    site: raw.site,
+    site,
     dueDate: raw.dueDate,
     status,
     inspectionId: status === "realisee" ? strOrNull(raw.inspectionId) : null,
@@ -269,4 +277,41 @@ export function sanitizeOccurrence(raw: unknown): InspectionOccurrence | null {
     createdAt: str(raw.createdAt),
     updatedAt: str(raw.updatedAt),
   };
+}
+
+// ---------------------------------------------------------------- Chantiers & équipes (v1.4.0)
+
+export function sanitizeSite(raw: unknown): ConstructionSite | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id.trim()) return null;
+  const name = str(raw.name).trim();
+  return {
+    id: raw.id,
+    name: name || raw.id,
+    location: str(raw.location),
+    description: str(raw.description),
+    status: includes(SITE_STATUSES, raw.status) ? raw.status : "actif",
+    createdAt: str(raw.createdAt),
+    updatedAt: str(raw.updatedAt),
+    archivedAt: strOrNull(raw.archivedAt),
+  };
+}
+
+export function sanitizeSiteMember(raw: unknown): SiteMember | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id || typeof raw.personId !== "string" || !raw.personId) return null;
+  const siteId = normalizeSiteRef(raw.siteId);
+  if (!siteId) return null;
+  return {
+    id: raw.id,
+    siteId,
+    personId: raw.personId,
+    role: includes(SITE_ROLES, raw.role) ? raw.role : "Collaborateur",
+    assignedAt: str(raw.assignedAt),
+  };
+}
+
+export function sanitizeSiteRecipient(raw: unknown): SiteRecipient | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id || typeof raw.email !== "string" || !raw.email.trim()) return null;
+  const siteId = normalizeSiteRef(raw.siteId);
+  if (!siteId) return null;
+  return { id: raw.id, siteId, email: raw.email.trim(), createdAt: str(raw.createdAt), updatedAt: str(raw.updatedAt) };
 }

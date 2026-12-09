@@ -13,6 +13,10 @@ export const STORAGE_KEYS = {
   personnelAttachments: "gmc-hse-demo:personnel-attachments:v1",
   /** Bilans mensuels des chantiers (v1.3.0, modèle partagé avec le futur module Bilan mensuel). */
   monthlyReports: "gmc-hse-demo:monthly-reports:v1",
+  /** Annuaire central des chantiers, collaborateurs affectés et destinataires (v1.4.0). */
+  sites: "gmc-hse-demo:sites:v1",
+  siteMembers: "gmc-hse-demo:site-members:v1",
+  siteRecipients: "gmc-hse-demo:site-recipients:v1",
   /** Métadonnées : migrations et initialisations déjà effectuées. */
   meta: "gmc-hse-demo:meta",
 } as const;
@@ -22,7 +26,8 @@ export const ALL_STORAGE_KEYS: readonly string[] = Object.values(STORAGE_KEYS);
 /**
  * Clés remplacées par « Restaurer les données de démonstration » (page Observations) :
  * observations, matériels, documents, inspections et échéances, qui sont liés entre eux.
- * Le personnel, ses justificatifs et les bilans mensuels ne sont jamais effacés par cette action.
+ * Le personnel, ses justificatifs, les bilans mensuels et l'annuaire des chantiers (avec
+ * collaborateurs et destinataires) ne sont jamais effacés par cette action.
  */
 export const DEMO_RESET_KEYS: readonly string[] = [
   STORAGE_KEYS.observations,

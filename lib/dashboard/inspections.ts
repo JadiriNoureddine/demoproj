@@ -80,12 +80,13 @@ export interface InspectionMonthPoint {
 export function inspectionMonthlySeries(
   occurrences: InspectionOccurrence[],
   inspections: Inspection[],
-  sites: Site[],
+  /** `null` : tous les chantiers, archivés compris (historique). */
+  sites: Site[] | null,
   year: number,
   today: string,
 ): InspectionMonthPoint[] {
-  const occ = occurrences.filter((o) => sites.includes(o.site) && o.status !== "annulee");
-  const ins = inspections.filter((i) => sites.includes(i.equipment.site));
+  const occ = occurrences.filter((o) => (!sites || sites.includes(o.site)) && o.status !== "annulee");
+  const ins = inspections.filter((i) => !sites || sites.includes(i.equipment.site));
   const historyStart = occ.reduce<string | null>((min, o) => {
     const m = [o.dueDate.slice(0, 7), o.createdAt.slice(0, 7)].sort()[0];
     return min === null || m < min ? m : min;

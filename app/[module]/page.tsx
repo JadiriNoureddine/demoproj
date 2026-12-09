@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return NAV_ITEMS.filter((item) => !item.implemented).map((item) => ({ module: item.slug }));
+  return NAV_ITEMS.filter((item) => !item.implemented && !item.hasRoute).map((item) => ({ module: item.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[module]">): Promise<Metadata> {
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[module]">): Prom
 export default async function ModulePlaceholder({ params }: PageProps<"/[module]">) {
   const { module } = await params;
   const item = findNavItem(module);
-  if (!item || item.implemented) notFound();
+  if (!item || item.implemented || item.hasRoute) notFound();
   const Icon = item.icon;
 
   return (

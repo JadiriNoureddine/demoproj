@@ -1,5 +1,6 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -40,7 +41,7 @@ export function LinkedObservationsDialog({
       }}
     >
       {equipment ? (
-        <DialogContent size="md" title={`Anomalies liées — ${equipment.reference}`} description={`${equipment.name} · ${equipment.site}`}>
+        <DialogContent size="md" title={`Anomalies liées — ${equipment.reference}`} description={`${equipment.name} · ${siteNameOf(equipment.site)}`}>
           <DialogBody>
             {linked.length === 0 ? (
               <p className="py-6 text-center text-sm text-ink-muted">

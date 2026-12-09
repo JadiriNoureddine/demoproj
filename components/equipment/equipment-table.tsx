@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteName } from "@/components/sites/site-name";
 import { Archive, ArchiveRestore, CalendarClock, ClipboardCheck, FileText, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -69,7 +70,7 @@ export function EquipmentTable({
                   <p className="mt-1 text-xs text-ink-muted">
                     <span className="font-mono">{e.reference}</span> · {e.type}
                   </p>
-                  <p className="mt-0.5 text-xs text-ink-muted">{e.site}</p>
+                  <p className="mt-0.5 text-xs text-ink-muted"><SiteName id={e.site} /></p>
                   {e.archived ? (
                     <Badge tone="slate" className="mt-2">
                       <Archive /> Archivé

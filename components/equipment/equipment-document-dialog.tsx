@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteName } from "@/components/sites/site-name";
 import { useRef, useState } from "react";
 import { Download, Eye, FileText, LoaderCircle, Paperclip, RefreshCw, Save, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -195,7 +196,7 @@ function DocumentForm({
               {equipment.name} · {equipment.reference}
             </p>
             <p className="text-xs text-ink-muted">
-              {equipment.type} · {equipment.company} · {equipment.site}
+              {equipment.type} · {equipment.company} · <SiteName id={equipment.site} />
             </p>
           </div>
         </div>

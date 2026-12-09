@@ -74,7 +74,7 @@ describe("mise à niveau v1.2.0 → v1.3.0", () => {
   it("conserve toutes les données existantes à l'identique", () => {
     occurrencesCollection.items();
     for (const key of DATA_KEYS) expect(kvGet(key), key).toBe(before[key]);
-    expect(CURRENT_SCHEMA_VERSION).toBe(4);
+    expect(CURRENT_SCHEMA_VERSION).toBeGreaterThanOrEqual(4);
   });
 
   it("n'enregistre que l'échéance courante des matériels actifs (aucun historique inventé)", () => {
@@ -134,7 +134,7 @@ describe("liaison inspection ↔ échéance", () => {
     expect(after.find((o) => o.id === open[0].id)).toMatchObject({ status: "realisee", inspectionId: inspection.id });
     expect(after.filter((o) => o.status === "prevue").map((o) => o.dueDate)).toEqual(["2026-12-12"]);
 
-    const kpi = completionKpi(occurrencesCollection.items(), { site: "Chantier Sud – Démo", from: "2026-12-01", to: "2026-12-31" }, "2026-12-09");
+    const kpi = completionKpi(occurrencesCollection.items(), { site: "site-003", from: "2026-12-01", to: "2026-12-31" }, "2026-12-09");
     expect(kpi).toEqual({ completed: 1, due: 1, rate: 100 });
 
     // Clôturer l'anomalie ne modifie pas le résultat historique de l'inspection.

@@ -1,12 +1,10 @@
 "use client";
 
+import { SiteSelect } from "@/components/sites/site-select";
 import { Info, RotateCcw } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { SITES } from "@/data/config";
 import { validateDateRange, type DashboardFilters as Filters } from "@/lib/dashboard/filters";
-import type { Site } from "@/types/observation";
 
 export function DashboardFilters({ filters, onChange, onReset }: { filters: Filters; onChange: (f: Filters) => void; onReset: () => void }) {
   const error = validateDateRange(filters.from, filters.to);
@@ -15,14 +13,7 @@ export function DashboardFilters({ filters, onChange, onReset }: { filters: Filt
     <section aria-label="Filtres du tableau de bord" className="rounded-xl border border-line bg-white p-4 sm:p-5">
       <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
         <Field label="Chantier" htmlFor="dash-site" className="col-span-2 sm:col-span-1">
-          <NativeSelect id="dash-site" value={filters.site} onChange={(e) => onChange({ ...filters, site: e.target.value as Site | "" })}>
-            <option value="">Tous les chantiers</option>
-            {SITES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </NativeSelect>
+          <SiteSelect id="dash-site" mode="filter" value={filters.site} onChange={(site) => onChange({ ...filters, site })} />
         </Field>
         <Field label="Du" htmlFor="dash-from">
           <Input id="dash-from" type="date" value={filters.from} max={filters.to || undefined} aria-invalid={!!error}

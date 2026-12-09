@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteSelect } from "@/components/sites/site-select";
 import { useMemo, useState } from "react";
 import { FlaskConical, Info, PackageOpen, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -16,7 +17,6 @@ import { InspectionDetailsDialog } from "@/components/equipment/inspection-detai
 import { InspectionFormDialog } from "@/components/equipment/inspection-form-dialog";
 import { InspectionHistory } from "@/components/equipment/inspection-history";
 import { LinkedObservationsDialog } from "@/components/equipment/linked-observations-dialog";
-import { SITES } from "@/data/config";
 import { useEquipment, useEquipmentDocuments, useInspections } from "@/hooks/use-equipment-data";
 import { useObservations } from "@/hooks/use-observations";
 import { useToday } from "@/hooks/use-today";
@@ -109,12 +109,7 @@ export function EquipmentPage() {
       <div className="mt-7 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
         <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:min-w-[420px]">
           <Field label="Chantier" htmlFor="eq-site-filter">
-            <NativeSelect id="eq-site-filter" value={site} onChange={(e) => setSite(e.target.value as Site | "")}>
-              <option value="">Tous mes chantiers</option>
-              {SITES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </NativeSelect>
+            <SiteSelect id="eq-site-filter" mode="filter" allLabel="Tous mes chantiers" value={site} onChange={setSite} />
           </Field>
           <Field label="Documents" htmlFor="eq-doc-filter">
             <NativeSelect

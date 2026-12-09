@@ -3,7 +3,7 @@
  * initialisation, pour les 3 chantiers. Ils illustrent des valeurs nulles enregistrées, un champ
  * non renseigné et un bilan manquant (périodes incomplètes). Aucun accident réel.
  */
-import { SITES } from "@/data/config";
+import { SITE_IDS } from "@/data/sites";
 import type { MonthlyReport } from "@/types/monthly-report";
 import type { Site } from "@/types/observation";
 
@@ -19,7 +19,7 @@ type Row = [
 
 /** 6 mois, du plus ancien au plus récent ; `undefined` = bilan non saisi. */
 const DATA: Record<Site, Array<Row | undefined>> = {
-  "Parc Éolien de Boujmil": [
+  [SITE_IDS.boujmil]: [
     [42, 7728, 1, 0, 0, 0, 0],
     [46, 8464, 0, 1, 1, 0, 6],
     [48, 8832, 2, 0, 0, 0, 0],
@@ -27,7 +27,7 @@ const DATA: Record<Site, Array<Row | undefined>> = {
     [55, 10120, 0, 0, 1, 0, 4],
     [58, 10672, 1, 0, 0, 0, 0],
   ],
-  "Chantier Nord – Démo": [
+  [SITE_IDS.nord]: [
     [20, 3520, 0, 1, 0, 0, 0],
     [22, 3872, 1, 0, 0, 0, 0],
     [24, 4224, 0, 0, 0, 0, 0],
@@ -35,7 +35,7 @@ const DATA: Record<Site, Array<Row | undefined>> = {
     [26, 4576, 1, 0, 0, 0, 0],
     [25, 4400, 0, 1, 0, 0, 0],
   ],
-  "Chantier Sud – Démo": [
+  [SITE_IDS.sud]: [
     [12, 2040, 0, 0, 0, 0, 0],
     [14, 2380, 0, 0, 0, 0, 0],
     [15, 2550, 1, 0, 0, 0, 0],
@@ -46,9 +46,9 @@ const DATA: Record<Site, Array<Row | undefined>> = {
 };
 
 const SLUGS: Record<Site, string> = {
-  "Parc Éolien de Boujmil": "boujmil",
-  "Chantier Nord – Démo": "nord",
-  "Chantier Sud – Démo": "sud",
+  [SITE_IDS.boujmil]: "boujmil",
+  [SITE_IDS.nord]: "nord",
+  [SITE_IDS.sud]: "sud",
 };
 
 /** Mois précédents (du plus ancien au plus récent) par rapport à `today` (AAAA-MM-JJ). */
@@ -63,7 +63,7 @@ export function previousMonths(today: string, count: number): Array<{ year: numb
 export function buildMonthlyReportSeed(today: string): MonthlyReport[] {
   const createdAt = `${today}T07:00:00.000Z`;
   const months = previousMonths(today, 6);
-  return SITES.flatMap((site) =>
+  return Object.values(SITE_IDS).flatMap((site) =>
     months.flatMap(({ year, month }, i) => {
       const row = DATA[site][i];
       if (!row) return [];

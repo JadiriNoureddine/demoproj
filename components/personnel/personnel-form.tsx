@@ -1,5 +1,7 @@
 "use client";
 
+import { SiteSelect } from "@/components/sites/site-select";
+import { assignableOrDefault } from "@/lib/sites/site-store";
 import { useState } from "react";
 import { ArchiveRestore, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -7,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { SITES } from "@/data/config";
 import { DEFAULT_PERSON_COMPANY, JOB_TITLES } from "@/data/personnel-config";
 import { savePerson, validatePersonInput, type PersonErrors, type PersonInput } from "@/lib/personnel/personnel-actions";
 import { findDeletedCinOwner, fullName } from "@/lib/personnel/personnel-logic";
@@ -87,7 +87,7 @@ function PersonForm({
           company: previous.company,
           siteId: previous.siteId,
         }
-      : { firstName: "", lastName: "", cin: "", jobTitle: "", company: DEFAULT_PERSON_COMPANY, siteId: defaultSite || SITES[0] },
+      : { firstName: "", lastName: "", cin: "", jobTitle: "", company: DEFAULT_PERSON_COMPANY, siteId: assignableOrDefault(defaultSite) },
   );
   const [errors, setErrors] = useState<PersonErrors>(() =>
     mode.kind === "restore" ? validatePersonInput(values, personnelCollection.items(), previous?.id) : {},
@@ -158,11 +158,7 @@ function PersonForm({
             <Input id="pf-company" value={values.company} onChange={(e) => set("company", e.target.value)} aria-invalid={inv("company")} maxLength={80} />
           </Field>
           <Field label="Chantier" htmlFor="pf-site" required>
-            <NativeSelect id="pf-site" value={values.siteId} onChange={(e) => set("siteId", e.target.value as Site)}>
-              {SITES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </NativeSelect>
+            <SiteSelect id="pf-site" mode="assign" value={values.siteId} current={previous?.siteId} onChange={(s) => set("siteId", s)} />
           </Field>
         </div>
         <p className="mt-5 rounded-lg bg-surface-muted px-4 py-3 text-xs text-ink-muted">

@@ -2,10 +2,10 @@
  * Persistance des bilans mensuels (modèle partagé, v1.3.0). Ces fonctions seront réutilisées
  * par le futur module « Bilan mensuel » ; le tableau de bord ne fait que les lire.
  */
-import { SITES } from "@/data/config";
 import { change, commit } from "@/lib/storage/collection";
 import { StorageWriteError } from "@/lib/storage/kv";
-import { includes } from "@/lib/storage/sanitize";
+import { normalizeSiteRef } from "@/lib/sites/site-ref";
+import { assertSiteAssignable } from "@/lib/sites/site-store";
 import { monthlyReportsCollection } from "@/lib/stores";
 import { randomId } from "@/lib/utils";
 import { MONTHLY_REPORT_FIELDS, type MonthlyReport, type MonthlyReportField } from "@/types/monthly-report";
@@ -18,14 +18,15 @@ export function monthlyReportKey(siteId: string, year: number, month: number): s
   return `${siteId}::${year}-${String(month).padStart(2, "0")}`;
 }
 
-export function findMonthlyReport(list: MonthlyReport[], siteId: Site, year: number, month: number): MonthlyReport | undefined {
+export function findMonthlyReport(list: MonthlyReport[], siteRef: Site, year: number, month: number): MonthlyReport | undefined {
+  const siteId = normalizeSiteRef(siteRef);
   return list.find((r) => r.siteId === siteId && r.year === year && r.month === month);
 }
 
 /** Messages d'erreur par champ (valeurs positives ; nombres entiers sauf heures et effectif). */
 export function validateMonthlyReport(input: MonthlyReportInput): string[] {
   const errors: string[] = [];
-  if (!includes(SITES, input.siteId)) errors.push("Chantier inconnu.");
+  if (!normalizeSiteRef(input.siteId)) errors.push("Chantier inconnu.");
   if (!Number.isInteger(input.year) || input.year < 2000 || input.year > 2100) errors.push("Année invalide.");
   if (!Number.isInteger(input.month) || input.month < 1 || input.month > 12) errors.push("Mois invalide.");
   for (const field of MONTHLY_REPORT_FIELDS) {
@@ -42,6 +43,10 @@ export function saveMonthlyReport(input: MonthlyReportInput): MonthlyReport {
   const errors = validateMonthlyReport(input);
   if (errors.length) throw new StorageWriteError(errors[0]);
   const list = monthlyReportsCollection.items();
+  const siteId = normalizeSiteRef(input.siteId)!;
+  // Un bilan existant peut être corrigé même si le chantier est devenu inactif.
+  const previous = findMonthlyReport(list, siteId, input.year, input.month);
+  input = { ...input, siteId: assertSiteAssignable(siteId, previous?.siteId) };
   const existing = findMonthlyReport(list, input.siteId, input.year, input.month);
   const now = new Date().toISOString();
   const report: MonthlyReport = {

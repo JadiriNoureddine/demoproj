@@ -80,7 +80,7 @@ describe("enregistrement d'une inspection", () => {
       category: "Véhicules / Équipement mobile",
       situation: "Non-conformité",
       description: "Accès, marchepieds et poignées en bon état — Marchepied gauche fissuré",
-      site: "Chantier Nord – Démo",
+      site: "site-002",
       zone: "PE999 — Pelle test",
       concernedCompany: "Sous-traitant test",
       date: "2026-10-02",

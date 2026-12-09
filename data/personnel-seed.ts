@@ -10,9 +10,9 @@ import { trainingId } from "@/lib/personnel/personnel-logic";
 import type { Site } from "@/types/observation";
 import type { Attachment, Person, PersonTraining, TrainingState } from "@/types/personnel";
 
-const BOUJMIL: Site = "Parc Éolien de Boujmil";
-const NORD: Site = "Chantier Nord – Démo";
-const SUD: Site = "Chantier Sud – Démo";
+const BOUJMIL: Site = "site-001";
+const NORD: Site = "site-002";
+const SUD: Site = "site-003";
 
 /** [nom, prénom, fonction, entreprise, chantier] */
 const PEOPLE: Array<[string, string, string, string, Site]> = [

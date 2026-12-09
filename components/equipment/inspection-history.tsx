@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteName } from "@/components/sites/site-name";
 import { useMemo, useState } from "react";
 import { ChevronRight, ClipboardList, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -90,7 +91,7 @@ export function InspectionHistory({
       </div>
       <p className="px-5 pt-4 text-[13px] text-ink-muted" aria-live="polite">
         <strong className="text-ink">{pluralize(rows.length, "inspection", "inspections")}</strong>
-        {site ? ` · ${site}` : null}
+        {site ? <> · <SiteName id={site} /></> : null}
       </p>
 
       {rows.length === 0 ? (
@@ -150,7 +151,7 @@ export function InspectionHistory({
                       <span className="block font-semibold">{i.equipment.name}</span>
                       <span className="text-xs text-ink-muted">{i.equipment.reference}</span>
                     </td>
-                    <td className="px-3 py-3.5">{i.equipment.site}</td>
+                    <td className="px-3 py-3.5"><SiteName id={i.equipment.site} /></td>
                     <td className="px-3 py-3.5">{formatDate(i.inspectionDate)}</td>
                     <td className="px-3 py-3.5">{i.responsible ? i.responsible.split(" — ")[0] : <span className="text-ink-faint">—</span>}</td>
                     <td className="px-3 py-3.5 font-semibold text-status-closed">{c.conforme}</td>

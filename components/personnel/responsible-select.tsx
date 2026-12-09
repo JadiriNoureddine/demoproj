@@ -1,5 +1,6 @@
 "use client";
 
+import { siteNameOf } from "@/lib/sites/site-store";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RESPONSIBLES } from "@/data/config";
 import { usePersonnel } from "@/hooks/use-personnel";
@@ -63,7 +64,7 @@ export function ResponsibleSelect({
         ))}
       </optgroup>
       {staff.length ? (
-        <optgroup label={`Personnel du chantier · ${site}`}>
+        <optgroup label={`Personnel du chantier · ${siteNameOf(site)}`}>
           {staff.map((p) => (
             <option key={p.id} value={`${PERSON_PREFIX}${p.id}`}>
               {responsibleLabel(p)}

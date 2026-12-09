@@ -1,11 +1,12 @@
 "use client";
 
+import { SiteSelect } from "@/components/sites/site-select";
 import { Download, RotateCcw, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { OBSERVATION_TYPE_LABELS, SITES, STATUSES } from "@/data/config";
+import { OBSERVATION_TYPE_LABELS, STATUSES } from "@/data/config";
 import type { ObservationFilters as Filters } from "@/types/observation";
 
 export function ObservationFilters({
@@ -29,12 +30,7 @@ export function ObservationFilters({
       <div className="rounded-[14px] border border-line bg-white p-4 shadow-card sm:p-5">
         <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-[minmax(0,1fr)_170px_170px_auto]">
           <Field label="Chantier" htmlFor="flt-site" className="col-span-2 md:col-span-1">
-            <NativeSelect id="flt-site" value={filters.site} onChange={(e) => set("site", e.target.value as Filters["site"])}>
-              <option value="">Tous les chantiers</option>
-              {SITES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </NativeSelect>
+            <SiteSelect id="flt-site" mode="filter" value={filters.site} onChange={(site) => set("site", site)} />
           </Field>
           <Field label="Du" htmlFor="flt-from">
             <Input
