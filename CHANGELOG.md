@@ -4,6 +4,36 @@ Toutes les évolutions notables de la démonstration GMC HSE sont consignées ic
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le
 [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.5.0] — 2026-12-09
+
+### Ajouté
+
+- **Module « Rapports »** (`/rapports`), activé dans la barre latérale : six types de rapports (global HSE,
+  observations, inspections, équipements, personnel et formations, anomalies), configuration (chantier,
+  archivés compris ; période ; titre ; auteur ; sections compatibles), aperçu A4 avec page de garde,
+  résumé exécutif déterministe, indicateurs, graphiques, tableaux et photos avant / après.
+- Indicateurs calculés avec les fonctions du tableau de bord ; taux de clôture des anomalies ; N/D sur
+  dénominateur nul ; bilans mensuels limités aux mois calendaires complets (mois partiels signalés) ;
+  sections « situation à la date de génération » pour les documents et les formations.
+- Impression et PDF via la boîte de dialogue du navigateur (A4, page de garde isolée, en-têtes de
+  tableaux répétés, pied de page et numérotation des pages sous Chrome / Edge).
+- Export **Excel** réel (`.xlsx`, ExcelJS chargé à la demande) et export **CSV** (UTF-8 BOM, `;`), tous
+  deux protégés contre l'injection de formules.
+- **Historique des rapports** : instantanés immuables dans la base IndexedDB `gmc-hse-reports`, avec copie
+  des photos ; recherche, filtre, consultation, exports, suppression avec confirmation.
+- Tests : configuration, filtres, parité des indicateurs avec le tableau de bord, mois partiels, données
+  manquantes, absence de CIN, exports CSV et XLSX (relus avec ExcelJS), enregistrement, doublons,
+  immuabilité des instantanés et des photos.
+
+### Modifié
+
+- `csvCell` (export CSV des observations) est exporté pour être réutilisé par les rapports.
+
+### Migration
+
+- Aucune migration LocalStorage : les données existantes ne sont ni lues autrement ni réécrites. La base
+  IndexedDB `gmc-hse-reports` est créée au premier enregistrement d'un rapport.
+
 ## [1.4.0] — 2026-12-09
 
 ### Ajouté

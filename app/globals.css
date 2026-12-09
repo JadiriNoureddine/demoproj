@@ -89,4 +89,56 @@ body {
   .print-avoid-break {
     break-inside: avoid;
   }
+
+  /* ---------- Rapports (v1.5.0) : document A4 ---------- */
+  .report-print {
+    page: report;
+    font-size: 10pt;
+  }
+
+  .report-print .report-cover {
+    min-height: 245mm;
+    break-after: page;
+  }
+
+  .report-print .report-avoid-break,
+  .report-print .report-row,
+  .report-print figure {
+    break-inside: avoid;
+  }
+
+  .report-print .report-keep-with-next {
+    break-after: avoid;
+  }
+
+  .report-print thead {
+    display: table-header-group;
+  }
+
+  .report-print .report-table-scroll {
+    overflow: visible !important;
+  }
+
+  .report-print table {
+    width: 100%;
+    font-size: 7.5pt;
+  }
+
+  .report-print th,
+  .report-print td {
+    min-width: 0 !important;
+    padding: 2.5pt 3pt !important;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  /* Les en-têtes gardent des mots entiers : la colonne s'élargit plutôt que de couper « Bilans ». */
+  .report-print th {
+    hyphens: manual;
+    overflow-wrap: normal;
+  }
+
+  .report-print .report-section {
+    margin-top: 6mm;
+  }
 }

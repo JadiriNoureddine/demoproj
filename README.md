@@ -1,17 +1,85 @@
 # GMC HSE – Observations, équipements, personnel et formations (démonstration)
 
-Version **1.4.0** — voir le [CHANGELOG](CHANGELOG.md).
+Version **1.5.0** — voir le [CHANGELOG](CHANGELOG.md).
 
 Application web de démonstration pour **GMC (La Générale des Mines et Carrières)** : gestion des
 observations HSE (Santé, Sécurité, Environnement) sur chantier. Elle sert à présenter le produit :
 ce n'est pas un système de production. Les données sont **fictives** et restent dans le navigateur.
 
-Cinq modules sont implémentés : **Indicateurs clés HSE** (v1.3.0, page d'accueil), **Observations**
-(v1.0.0), **Équipements et inspections** (v1.1.0), **Personnel et formations** (v1.2.0) et
-**Chantiers & équipes** (v1.4.0), avec une page d'accès terrain ouverte par QR code.
+Six modules sont implémentés : **Indicateurs clés HSE** (v1.3.0, page d'accueil), **Observations**
+(v1.0.0), **Équipements et inspections** (v1.1.0), **Personnel et formations** (v1.2.0),
+**Chantiers & équipes** (v1.4.0), avec une page d'accès terrain ouverte par QR code, et **Rapports**
+(v1.5.0).
 Les autres entrées du menu affichent « Module à venir ».
 
 ## Fonctionnalités
+
+### Rapports (v1.5.0)
+
+Page `/rapports` : « Transformer les données du terrain en décisions. » Les rapports sont produits dans le
+navigateur à partir des données déjà enregistrées par les autres modules : aucun jeu de données propre,
+aucune valeur codée en dur, aucun service externe.
+
+- **Six types** : rapport global HSE, observations, inspections, équipements (documents réglementaires),
+  personnel et formations, anomalies et actions correctives.
+- **Configuration** : chantier (« Tous les chantiers » ou un chantier, archivés compris pour les rapports
+  historiques), période (par défaut du 1er du mois à aujourd'hui, début ≤ fin vérifié), titre personnalisé,
+  « Préparé par » (« Service HSE » par défaut) et sections. Seules les sections compatibles avec le type
+  sont proposées ; au moins une section de contenu est requise (page de garde et photos ne suffisent pas).
+  Les photos ne sont jamais incluses par défaut.
+- **Sections** : page de garde, résumé exécutif, indicateurs clés HSE, observations et bonnes pratiques,
+  inspections et conformité, documents des équipements, personnel et formations, anomalies et actions
+  correctives, photos avant / après (24 observations au plus).
+- **Aperçu A4** avec tableaux, graphiques (Recharts) et numérotation des sections ; barre d'outils :
+  Imprimer, Enregistrer en PDF, Télécharger Excel, Exporter CSV, Enregistrer dans l'historique.
+- **Historique** : recherche, filtre par type, consultation, impression, exports et suppression avec
+  confirmation. Supprimer un rapport ne supprime aucune donnée source.
+
+#### Conventions de calcul (`hse-kpi-2026.1`)
+
+- Les formules sont **celles du tableau de bord** (fonctions réutilisées) : filtres par chantier et par
+  date (bornes incluses), taux de conformité = conformes / (conformes + non conformes), N/A exclus ;
+  échéances réalisées ; TF et TG.
+- **Taux de clôture** = anomalies clôturées / anomalies × 100 (bonnes pratiques exclues).
+- Un dénominateur nul donne **N/D** ; une donnée manquante est affichée « À renseigner », jamais 0.
+- **Bilans mensuels** : seuls les **mois calendaires complets** de la période sont retenus ; les mois
+  partiels sont exclus et signalés (aucun prorata). Les totaux de la période sont la somme des mois retenus,
+  l'effectif moyen est la moyenne des effectifs mensuels, et TF / TG sont recalculés sur les sommes,
+  uniquement si tous les bilans attendus sont complets.
+- Documents des équipements et formations : **situation à la date de génération** (l'historique des
+  statuts n'est pas conservé), indiquée en toutes lettres dans le rapport.
+- Le résumé exécutif est rédigé de façon **déterministe** à partir des chiffres : aucune cause, conclusion
+  ou recommandation inventée, aucune IA.
+- Personnel : les fiches supprimées sont exclues ; **aucun CIN**, aucun justificatif, aucun certificat
+  médical n'est exporté.
+
+#### Instantanés et historique
+
+« Enregistrer dans l'historique » fige le document : l'instantané contient uniquement des valeurs et des
+libellés (pas de référence vers les données vivantes). Clôturer une anomalie, renommer un chantier ou
+supprimer une personne ne modifie donc pas un rapport enregistré ; les exports d'un rapport enregistré
+utilisent l'instantané. Les instantanés sont stockés dans une base IndexedDB dédiée, **`gmc-hse-reports`**
+(magasins `snapshots` et `images`), distincte de `gmc-hse-demo` qui n'est pas modifiée. Les photos
+importées sont **recopiées** (réduites à 1 600 px si elles sont volumineuses) et appartiennent au rapport ;
+une photo introuvable est affichée « Photo non disponible ». L'enregistrement est atomique et un même
+rapport n'est jamais enregistré deux fois. Rien n'est écrit dans LocalStorage.
+
+#### Impression, PDF et exports
+
+- **Imprimer / Enregistrer en PDF** ouvrent la boîte de dialogue d'impression du navigateur (choisir
+  « Enregistrer au format PDF ») : aucun fichier n'est téléchargé automatiquement. La feuille d'impression
+  masque l'application, utilise le format A4, place la page de garde seule sur sa page et répète les
+  en-têtes de tableaux. Le pied de page « GMC · Service HSE · référence » et la **numérotation « Page n /
+  N »** utilisent les marges de page CSS (`@page`), prises en charge par Chrome et Edge ; les autres
+  navigateurs peuvent ne pas les afficher (le pied de fin de document reste présent).
+- **Excel** : vrai classeur `.xlsx` généré avec ExcelJS, chargé uniquement au clic (feuilles Synthèse,
+  Indicateurs HSE et une feuille par tableau ; en-têtes figés, filtres, nombres, pourcentages et dates
+  typés). Nom : `GMC-HSE-Rapport-global-HSE-2026-12.xlsx`.
+- **CSV** : un tableau au choix, UTF-8 avec BOM, séparateur `;`, nombres à virgule décimale. Nom :
+  `GMC-HSE-Observations-2026-12.csv` (ou `…-2026-10-01_2026-12-09.csv` sur plusieurs mois).
+- Les exports neutralisent les valeurs pouvant être interprétées comme des formules (`=`, `+`, `-`, `@`).
+- Non implémenté : génération planifiée, envoi par e-mail, signature électronique, circuit d'approbation,
+  stockage externe, synchronisation entre appareils. Le rapport ne vaut pas conformité réglementaire.
 
 ### Chantiers & équipes (v1.4.0)
 
@@ -209,10 +277,11 @@ absent et une valeur non renseignée pour illustrer les périodes incomplètes.
 | Framework | Next.js 16 (App Router), React 19, TypeScript strict |
 | Styles | Tailwind CSS 4, composants dans le style shadcn/ui (primitives Radix UI) |
 | Graphiques | Recharts |
+| Export Excel | ExcelJS (chargé à la demande, module Rapports) |
 | Icônes | Lucide React |
 | Notifications | Sonner |
 | Données | LocalStorage (données structurées) et IndexedDB (photos et pièces jointes) |
-| Tests | Vitest |
+| Tests | Vitest (fake-indexeddb pour l'historique des rapports) |
 
 L'application ne dépend d'aucune base de données externe, d'aucun service d'authentification ni d'aucune
 variable d'environnement.
@@ -228,6 +297,7 @@ app/
   equipements/page.tsx       Module Équipements et inspections
   personnel/page.tsx         Module Personnel et formations
   chantiers/page.tsx         Module Chantiers & équipes
+  rapports/page.tsx          Module Rapports
   acces-terrain/page.tsx     Page d'accès terrain ouverte par le QR code
   [module]/page.tsx          Modules « à venir » (générés statiquement)
 components/
@@ -243,12 +313,15 @@ components/
   sites/                     SitesPage, SiteCard, CreateSiteDialog, SiteManagementModal (onglets),
                              SiteQrCodeModal, SiteQrPoster, ArchivedSitesSection, SiteSelect, SiteName
   field/                     FieldObservationPage (accès terrain)
+  reports/                   ReportsPage, configuration, aperçu, document A4 (page de garde, indicateurs,
+                             tableaux, graphiques, photos), impression, historique, choix du CSV
   ui/                        Composants de base (Button, Input, Dialog, ConfirmDialog, Badge…)
 data/
   config.ts                  Listes partagées (domaines, chantiers, catégories, statuts, responsables…)
   equipment-config.ts        Types de matériels, types et états de documents, résultats d'inspection
   checklists.ts              Modèles de checklists (séparés de l'interface)
   navigation.ts              Entrées du menu
+  report-config.ts           Types de rapports, sections compatibles et par défaut, libellés
   sites.ts                   Chantiers prédéfinis (identifiants stables) et alias des anciens noms
   site-seed.ts               Collaborateurs et destinataires de démonstration
   seed.ts                    Les 15 observations fictives de départ
@@ -264,6 +337,8 @@ lib/
                              personnel, rubriques, justificatifs
   sites/                     Logique pure (validation, compteurs, dépendances, lien et résolution du QR),
                              actions (création, archivage, restauration, affectations, destinataires), QR
+  reports/                   Configuration, périmètre et mois complets, générateur (fonction pure),
+                             instantanés et historique IndexedDB, exports CSV et Excel
   expiration.ts              Calcul partagé des échéances (documents et formations)
   personnel/                 Logique pure (normalisation, recherche, CIN, statuts) et actions
   equipment/                 Logique métier pure (statut des documents, planning, création des
@@ -277,6 +352,7 @@ lib/
   dates.ts, utils.ts
 types/observation.ts         Types du domaine (union discriminée anomalie / bonne pratique, champ `source` facultatif)
 types/personnel.ts           Person, TrainingCategory, PersonTraining, Attachment
+types/report.ts              ReportConfiguration, ReportDocument, ReportSnapshot, tableaux et indicateurs
 types/site.ts                ConstructionSite, SiteMember, SiteRecipient, rôles
 types/equipment.ts           Equipment, EquipmentDocument, Inspection, InspectionResult, ChecklistTemplate
 tests/                       Tests Vitest
@@ -363,6 +439,11 @@ matériel est recalculé à partir des observations liées non clôturées.
   d'enregistrement sont signalées par une notification, et une photo déjà enregistrée est alors supprimée.
 - Le QR code chantier n'apporte ni authentification, ni contrôle d'accès, ni synchronisation : chaque
   appareil qui le scanne enregistre ses observations dans son propre navigateur.
+- Les rapports enregistrés sont aussi propres au navigateur (IndexedDB `gmc-hse-reports`) ; les photos
+  copiées occupent de l'espace : supprimez les anciens rapports si le navigateur signale un quota insuffisant.
+- ExcelJS 4.4 tire des dépendances transitives signalées par `npm audit` (unzipper, archiver, glob, uuid).
+  Elles concernent la lecture d'archives ou des outils Node.js ; l'application ne fait qu'écrire des
+  classeurs dans le navigateur, et la bibliothèque n'est chargée qu'au clic sur « Télécharger Excel ».
 - Aucune authentification : le profil « Administrateur » et le bouton de déconnexion sont visuels.
 
 Pour un usage réel, il faudrait une API, une base de données, un stockage d'objets pour les photos et une
