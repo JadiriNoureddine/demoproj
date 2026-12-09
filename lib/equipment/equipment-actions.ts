@@ -8,6 +8,7 @@ import { deleteFilesIfUnused } from "@/lib/image-refs";
 import { persistImage } from "@/lib/observation-actions";
 import { applyInspection, withSchedule } from "@/lib/equipment/schedule";
 import { buildInspectionRecord, type InspectionInput } from "@/lib/equipment/inspection-logic";
+import { cancelOpen, recordInspection, reschedule } from "@/lib/equipment/occurrences";
 import { change, commit } from "@/lib/storage/collection";
 import { StorageWriteError } from "@/lib/storage/kv";
 import {
@@ -15,6 +16,7 @@ import {
   equipmentCollection,
   inspectionsCollection,
   observationsCollection,
+  occurrencesCollection,
 } from "@/lib/stores";
 import { randomId } from "@/lib/utils";
 import type { DocumentState, DocumentType, Equipment, EquipmentDocument, Inspection } from "@/types/equipment";
@@ -71,6 +73,8 @@ export function saveEquipment(input: EquipmentInput, previous?: Equipment): Equi
       equipmentCollection,
       previous ? list.map((e) => (e.id === previous.id ? equipment : e)) : [...list, equipment],
     ),
+    // L'échéance ouverte suit la date prévue (création : première inspection).
+    change(occurrencesCollection, reschedule(occurrencesCollection.items(), equipment, now)),
   ]);
   return equipment;
 }
@@ -84,8 +88,14 @@ export function hasHistory(equipmentId: string): boolean {
 }
 
 export function setArchived(equipment: Equipment, archived: boolean) {
-  const updated = { ...equipment, archived, updatedAt: new Date().toISOString() };
-  commit([change(equipmentCollection, equipmentCollection.items().map((e) => (e.id === equipment.id ? updated : e)))]);
+  const now = new Date().toISOString();
+  const updated = { ...equipment, archived, updatedAt: now };
+  const occurrences = occurrencesCollection.items();
+  commit([
+    change(equipmentCollection, equipmentCollection.items().map((e) => (e.id === equipment.id ? updated : e))),
+    // Archivage : échéances ouvertes annulées ; restauration : nouvelle échéance à la date prévue.
+    change(occurrencesCollection, archived ? cancelOpen(occurrences, equipment.id, now) : reschedule(occurrences, updated, now)),
+  ]);
 }
 
 /** Supprime un matériel sans historique, ainsi que ses documents et pièces jointes. */
@@ -98,6 +108,7 @@ export async function deleteEquipment(equipment: Equipment): Promise<void> {
   commit([
     change(equipmentCollection, equipmentCollection.items().filter((e) => e.id !== equipment.id)),
     change(documentsCollection, docs.filter((d) => d.equipmentId !== equipment.id)),
+    change(occurrencesCollection, occurrencesCollection.items().filter((o) => o.equipmentId !== equipment.id)),
   ]);
   await deleteFilesIfUnused(removed.map((d) => d.attachmentId));
 }
@@ -242,12 +253,16 @@ export async function saveInspection(
     });
     const current = equipmentCollection.items().find((e) => e.id === equipment.id) ?? equipment;
     const updated = applyInspection(current, draft.inspectionDate, now);
+    // L'inspection réalise explicitement l'échéance ouverte la plus ancienne (si elle existe).
+    const planned = recordInspection(occurrencesCollection.items(), updated, inspection.id, now);
+    const linked = planned.occurrenceId ? { ...inspection, scheduledOccurrenceId: planned.occurrenceId } : inspection;
     commit([
       change(observationsCollection, [...generated, ...observations]),
-      change(inspectionsCollection, [inspection, ...inspections]),
+      change(inspectionsCollection, [linked, ...inspections]),
+      change(occurrencesCollection, planned.occurrences),
       change(equipmentCollection, equipmentCollection.items().map((e) => (e.id === equipment.id ? updated : e))),
     ]);
-    return { inspection, created: true, observationIds: generated.map((o) => o.id) };
+    return { inspection: linked, created: true, observationIds: generated.map((o) => o.id) };
   } catch (error) {
     for (const id of createdFiles) await deleteImage(id);
     throw error;

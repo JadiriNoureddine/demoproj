@@ -10,6 +10,8 @@ import {
   sanitizeDocument,
   sanitizeEquipment,
   sanitizeInspection,
+  sanitizeMonthlyReport,
+  sanitizeOccurrence,
   sanitizeObservation,
   sanitizePerson,
   sanitizeTraining,
@@ -24,3 +26,5 @@ export const inspectionsCollection = createCollection(STORAGE_KEYS.inspections, 
 export const personnelCollection = createCollection(STORAGE_KEYS.personnel, sanitizePerson);
 export const trainingsCollection = createCollection(STORAGE_KEYS.personnelTrainings, sanitizeTraining);
 export const personnelAttachmentsCollection = createCollection(STORAGE_KEYS.personnelAttachments, sanitizeAttachment);
+export const occurrencesCollection = createCollection(STORAGE_KEYS.inspectionSchedule, sanitizeOccurrence);
+export const monthlyReportsCollection = createCollection(STORAGE_KEYS.monthlyReports, sanitizeMonthlyReport);

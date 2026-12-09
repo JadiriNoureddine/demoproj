@@ -22,6 +22,8 @@ import type {
 } from "@/types/equipment";
 import type { AnomalyObservation, Observation, ObservationSource } from "@/types/observation";
 import type { Attachment, Person, PersonTraining } from "@/types/personnel";
+import { MONTHLY_REPORT_FIELDS, type MonthlyReport } from "@/types/monthly-report";
+import type { InspectionOccurrence } from "@/types/equipment";
 
 type Obj = Record<string, unknown>;
 
@@ -176,6 +178,9 @@ export function sanitizeInspection(raw: unknown): Inspection | null {
     inspectionDate: raw.inspectionDate,
     responsible: str(raw.responsible),
     ...(typeof raw.responsibleId === "string" && raw.responsibleId ? { responsibleId: raw.responsibleId } : {}),
+    ...(typeof raw.scheduledOccurrenceId === "string" && raw.scheduledOccurrenceId
+      ? { scheduledOccurrenceId: raw.scheduledOccurrenceId }
+      : {}),
     correctionDeadline: dateOrNull(raw.correctionDeadline),
     checklistTemplateId: str(raw.checklistTemplateId),
     checklistTemplateName: str(raw.checklistTemplateName),
@@ -230,5 +235,38 @@ export function sanitizeAttachment(raw: unknown): Attachment | null {
     mimeType: str(raw.mimeType),
     size: Number.isFinite(size) && size >= 0 ? size : 0,
     createdAt: str(raw.createdAt),
+  };
+}
+
+// ---------------------------------------------------------------- Indicateurs (v1.3.0)
+
+/** Nombre positif ou nul, sinon `null` (valeur manquante — jamais convertie en zéro). */
+function measure(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
+}
+
+export function sanitizeMonthlyReport(raw: unknown): MonthlyReport | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || !raw.id || !includes(SITES, raw.siteId)) return null;
+  const year = Number(raw.year);
+  const month = Number(raw.month);
+  if (!Number.isInteger(year) || year < 2000 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) return null;
+  const values = Object.fromEntries(MONTHLY_REPORT_FIELDS.map((f) => [f, measure(raw[f])])) as Pick<MonthlyReport, (typeof MONTHLY_REPORT_FIELDS)[number]>;
+  return { id: raw.id, siteId: raw.siteId, year, month, ...values, createdAt: str(raw.createdAt), updatedAt: str(raw.updatedAt) };
+}
+
+export function sanitizeOccurrence(raw: unknown): InspectionOccurrence | null {
+  if (!isObj(raw) || typeof raw.id !== "string" || typeof raw.equipmentId !== "string") return null;
+  if (!includes(SITES, raw.site) || !isIsoDate(raw.dueDate)) return null;
+  const status = raw.status === "realisee" || raw.status === "annulee" ? raw.status : "prevue";
+  return {
+    id: raw.id,
+    equipmentId: raw.equipmentId,
+    site: raw.site,
+    dueDate: raw.dueDate,
+    status,
+    inspectionId: status === "realisee" ? strOrNull(raw.inspectionId) : null,
+    origin: raw.origin === "migration" ? "migration" : "planning",
+    createdAt: str(raw.createdAt),
+    updatedAt: str(raw.updatedAt),
   };
 }

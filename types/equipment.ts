@@ -122,9 +122,35 @@ export interface Inspection {
   responsible: string;
   /** Personne du module Personnel désignée responsable (facultatif, v1.2.0). */
   responsibleId?: string;
+  /**
+   * Échéance planifiée réalisée par cette inspection (v1.3.0). Absent pour une inspection
+   * antérieure à v1.3.0 ou réalisée hors planning.
+   */
+  scheduledOccurrenceId?: string;
   correctionDeadline: IsoDate | null;
   checklistTemplateId: string;
   checklistTemplateName: string;
   results: InspectionResult[];
   createdAt: string;
+}
+
+/** État d'une échéance d'inspection planifiée. */
+export type OccurrenceStatus = "prevue" | "realisee" | "annulee";
+
+/**
+ * Échéance d'inspection enregistrée (v1.3.0) : chaque date prévue est conservée, et reliée
+ * explicitement à l'inspection qui la réalise. Aucune échéance historique n'est reconstituée.
+ */
+export interface InspectionOccurrence {
+  id: string;
+  equipmentId: string;
+  site: Site;
+  dueDate: IsoDate;
+  status: OccurrenceStatus;
+  /** Inspection ayant réalisé l'échéance (statut « realisee »). */
+  inspectionId: string | null;
+  /** Origine : planning normal, ou échéance courante enregistrée lors de la mise à niveau. */
+  origin: "planning" | "migration";
+  createdAt: string;
+  updatedAt: string;
 }
