@@ -1,6 +1,6 @@
 {
   "name": "gmc-hse-demo",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,6 +13,7 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "exceljs": "^4.4.0",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "qrcode": "^1.5.4",
@@ -32,6 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "fake-indexeddb": "^6.2.9",
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0",
     "tailwindcss": "4.3.3",

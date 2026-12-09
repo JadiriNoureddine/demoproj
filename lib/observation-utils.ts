@@ -66,7 +66,7 @@ const CSV_HEADERS = [
   "Source",
 ];
 
-function csvCell(value: string): string {
+export function csvCell(value: string): string {
   // Neutralise l'injection de formules dans les tableurs.
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replace(/"/g, '""')}"`;
